@@ -241,7 +241,7 @@ export default function RootLayout({
         {children}
         {/* the way in to Blocx: lives here so it survives the change of page */}
         <BlocxGate />
-        {/* "Liking Pin UI so far?": a star and a follow, asked once a visit on the browsing pages */}
+        {/* "Liking Pin UI so far?": a star, a follow and Shadcn Weekly, asked once a visit on the browsing pages */}
         <StarToast />
         {/*
           Vercel Web Analytics: page views counted in aggregate, with no cookies

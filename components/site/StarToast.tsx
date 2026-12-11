@@ -10,7 +10,7 @@ import "./star-toast.css";
 
 /**
  * "Liking Pin UI so far?" — a small note in the corner asking for a star on
- * GitHub and a follow on X.
+ * GitHub and a follow on X, with a field to get Shadcn Weekly by email.
  *
  * It is a toast, not a dialog: it never takes focus, never dims the page and
  * never stands between the visitor and what they were doing. It slides in
@@ -71,6 +71,43 @@ export default function StarToast() {
   const close = () => {
     putAway.current = true;
     setOpen(false);
+  };
+
+  /*
+   * Shadcn Weekly, the Shadcn Labs newsletter: an address in, a confirmation
+   * mail out. `/api/subscribe` forwards it to the central Shadcn Weekly API,
+   * which handles the double opt-in. `website` is a field people never see;
+   * a bot that fills it is told it worked and nothing is sent.
+   */
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [message, setMessage] = useState("");
+
+  const subscribe = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = email.trim();
+    if (!value) {
+      setStatus("error");
+      setMessage("Enter your email address.");
+      return;
+    }
+    setStatus("loading");
+    setMessage("");
+    try {
+      const response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value, page: pathname, source: "pin-ui", website }),
+      });
+      const result = (await response.json().catch(() => null)) as { message?: string } | null;
+      setStatus(response.ok ? "success" : "error");
+      setMessage(result?.message ?? "Something went wrong. Please try again.");
+      if (response.ok) setEmail("");
+    } catch {
+      setStatus("error");
+      setMessage("Network error. Please try again.");
+    }
   };
 
   return (
@@ -139,6 +176,60 @@ export default function StarToast() {
               Star
               {typeof stars === "number" && <span className="stoast__count">{formatStars(stars)}</span>}
             </a>
+          </div>
+
+          <div className="stoast__weekly">
+            <p className="stoast__weekly-title">Shadcn Weekly</p>
+            <p className="stoast__weekly-copy">The best of shadcn in your inbox, every Monday.</p>
+            {status === "success" ? (
+              <output className="stoast__weekly-done">{message}</output>
+            ) : (
+              <form className="stoast__weekly-form" onSubmit={subscribe}>
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  hidden
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+                <input
+                  className="stoast__weekly-input"
+                  type="email"
+                  name="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  aria-label="Email address for Shadcn Weekly"
+                  aria-invalid={status === "error"}
+                  disabled={status === "loading"}
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (status === "error") {
+                      setStatus("idle");
+                      setMessage("");
+                    }
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="stoast__btn stoast__btn--follow stoast__weekly-submit"
+                  disabled={status === "loading"}
+                >
+                  {status === "loading" ? "Joining…" : "Subscribe"}
+                </button>
+              </form>
+            )}
+            {status === "error" && message && (
+              <p className="stoast__weekly-error" role="alert">
+                {message}
+              </p>
+            )}
           </div>
         </motion.aside>
       )}

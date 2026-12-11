@@ -166,6 +166,94 @@
   opacity: 0.9;
 }
 
+/*
+ * Shadcn Weekly: below the two answers, set off by a hairline. An address
+ * field and a quiet button in the Follow button's soft fill, so the red Star
+ * stays the one loud thing on the card.
+ */
+.stoast__weekly {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--stoast-edge);
+}
+
+.stoast__weekly-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stoast__weekly-copy {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--stoast-muted);
+}
+
+.stoast__weekly-form {
+  display: flex;
+  gap: 8px;
+}
+
+.stoast__weekly-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--stoast-edge);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--stoast-ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.stoast__weekly-input::placeholder {
+  color: var(--stoast-muted);
+}
+
+.stoast__weekly-input:focus-visible {
+  border-color: var(--pin-red);
+}
+
+.stoast__weekly-input[aria-invalid="true"] {
+  border-color: var(--pin-red);
+}
+
+.stoast__weekly-input:disabled,
+.stoast__weekly-submit:disabled {
+  opacity: 0.6;
+}
+
+.stoast__weekly-submit {
+  flex: 0 0 auto;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.stoast__weekly-done,
+.stoast__weekly-error {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.stoast__weekly-done {
+  margin-top: 0;
+  color: var(--stoast-ink);
+}
+
+.stoast__weekly-error {
+  color: var(--pin-red);
+}
+
 .stoast__close:focus-visible,
 .stoast__btn:focus-visible {
   outline: 2px solid var(--pin-red);
