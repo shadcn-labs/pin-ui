@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import PinMark from "./PinMark";
@@ -111,19 +111,15 @@ export default function StarToast() {
   const weeklyCard = useRef<HTMLButtonElement>(null);
 
   /*
-   * The card animates to the height of the view inside it instead of jumping:
-   * the incoming view is measured, and the leaving one is ignored.
+   * The card animates to the height of the views wrapper instead of jumping.
+   * The leaving view is taken out of the flow while it exits (popLayout), so
+   * the wrapper is always as tall as the current view.
    */
-  const [viewNode, setViewNode] = useState<HTMLDivElement | null>(null);
+  const [views, setViews] = useState<HTMLDivElement | null>(null);
   const [viewHeight, setViewHeight] = useState<number | "auto">("auto");
-  const trackView = useCallback((node: HTMLDivElement | null) => {
-    if (node) {
-      setViewNode(node);
-    }
-  }, []);
 
   useEffect(() => {
-    if (!viewNode) {
+    if (!views) {
       return;
     }
     const observer = new ResizeObserver(([entry]) => {
@@ -131,9 +127,9 @@ export default function StarToast() {
         setViewHeight(entry.borderBoxSize[0]?.blockSize ?? "auto");
       }
     });
-    observer.observe(viewNode);
+    observer.observe(views);
     return () => observer.disconnect();
-  }, [viewNode]);
+  }, [views]);
 
   /*
    * Arriving on a browsing page — by loading it, reloading it, or coming back
@@ -176,6 +172,10 @@ export default function StarToast() {
   };
 
   const showMain = () => {
+    // stay on the signup while it is sending, so its confirmation is seen
+    if (status === "loading") {
+      return;
+    }
     setDirection(-1);
     setView("main");
     // focus returns to the card that opened the signup (also when Motion reuses it mid-exit)
@@ -399,6 +399,7 @@ export default function StarToast() {
               className="stoast__corner stoast__corner--back"
               onClick={showMain}
               aria-label="Back"
+              disabled={status === "loading"}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -419,19 +420,20 @@ export default function StarToast() {
               animate={{ height: viewHeight }}
               transition={{ duration: 0.28, ease: easeOut }}
             >
-              <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-                <motion.div
-                  key={view}
-                  ref={trackView}
-                  custom={direction}
-                  variants={slide}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                >
-                  {view === "main" ? main : weekly}
-                </motion.div>
-              </AnimatePresence>
+              <div ref={setViews} className="relative">
+                <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                  <motion.div
+                    key={view}
+                    custom={direction}
+                    variants={slide}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {view === "main" ? main : weekly}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </motion.div>
           </MotionConfig>
         </motion.aside>
