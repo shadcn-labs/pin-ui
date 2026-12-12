@@ -373,6 +373,11 @@
   text-wrap: balance;
 }
 
+/* focused when it appears, for screen readers and the next Tab, not shown as a ring */
+.stoast__done-text .stoast__title:focus {
+  outline: none;
+}
+
 .stoast__done-text strong {
   color: var(--stoast-ink);
   font-weight: 500;

@@ -78,6 +78,16 @@ const viewVariants: Variants = {
 
 const allowed = (path: string) => PAGES.has(path);
 
+/*
+ * The confirmation replaces the form (and its focused Subscribe button), so it
+ * takes focus itself whenever it appears: screen readers announce it and the
+ * next Tab reaches "Read the latest issue". A stable function, so React calls
+ * it on mount only, not on every render.
+ */
+function focusOnMount(node: HTMLElement | null) {
+  node?.focus({ preventScroll: true });
+}
+
 /** Shadcn Weekly's app icon: the newsletter's mark on its brand blue. */
 function ShadcnWeeklyIcon({ className }: { className?: string }) {
   return (
@@ -289,7 +299,7 @@ export default function StarToast() {
             </svg>
           </span>
           <output className="stoast__done-text">
-            <span className="stoast__title" id={titleId}>
+            <span className="stoast__title" id={titleId} ref={focusOnMount} tabIndex={-1}>
               Thanks for subscribing!
             </span>
             <span className="stoast__copy">
