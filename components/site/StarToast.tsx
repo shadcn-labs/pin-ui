@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import PinMark from "./PinMark";
@@ -47,13 +47,13 @@ const easeOut = [0.23, 1, 0.32, 1] as const;
 
 /** The two views slide in the direction of travel (`custom`: 1 forward, -1 back). */
 const slide: Variants = {
-  center: { filter: "blur(0px)", opacity: 1, transform: "translateX(0px)", transition: { duration: 0.28, ease: easeOut } },
-  enter: (direction: number) => ({ filter: "blur(2px)", opacity: 0, transform: `translateX(${direction * 40}px)` }),
+  center: { filter: "blur(0px)", opacity: 1, x: 0, transition: { duration: 0.28, ease: easeOut } },
+  enter: (direction: number) => ({ filter: "blur(2px)", opacity: 0, x: direction * 40 }),
   exit: (direction: number) => ({
     filter: "blur(2px)",
     opacity: 0,
-    transform: `translateX(${direction * -40}px)`,
     transition: { duration: 0.15, ease: easeOut },
+    x: direction * -40,
   }),
 };
 
@@ -111,6 +111,31 @@ export default function StarToast() {
   const weeklyCard = useRef<HTMLButtonElement>(null);
 
   /*
+   * The card animates to the height of the view inside it instead of jumping:
+   * the incoming view is measured, and the leaving one is ignored.
+   */
+  const [viewNode, setViewNode] = useState<HTMLDivElement | null>(null);
+  const [viewHeight, setViewHeight] = useState<number | "auto">("auto");
+  const trackView = useCallback((node: HTMLDivElement | null) => {
+    if (node) {
+      setViewNode(node);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!viewNode) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) {
+        setViewHeight(entry.borderBoxSize[0]?.blockSize ?? "auto");
+      }
+    });
+    observer.observe(viewNode);
+    return () => observer.disconnect();
+  }, [viewNode]);
+
+  /*
    * Arriving on a browsing page — by loading it, reloading it, or coming back
    * to it from a component or a block — brings it in after a beat. Leaving
    * for a page it does not belong on takes it away. Moving between browsing
@@ -118,7 +143,9 @@ export default function StarToast() {
    */
   useEffect(() => {
     if (!onPage) {
+      // it comes back on the first view, never straight into the signup with its focused field
       setOpen(false);
+      setView("main");
       return;
     }
     if (putAway.current) return;
@@ -129,6 +156,7 @@ export default function StarToast() {
   const close = () => {
     putAway.current = true;
     setOpen(false);
+    setView("main");
   };
 
   /*
@@ -385,13 +413,26 @@ export default function StarToast() {
 
           {/* reduced motion: Motion skips the movement and keeps the fades */}
           <MotionConfig reducedMotion="user">
-            <div className="stoast__views">
+            <motion.div
+              className="stoast__views"
+              initial={false}
+              animate={{ height: viewHeight }}
+              transition={{ duration: 0.28, ease: easeOut }}
+            >
               <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-                <motion.div key={view} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
+                <motion.div
+                  key={view}
+                  ref={trackView}
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                >
                   {view === "main" ? main : weekly}
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </motion.div>
           </MotionConfig>
         </motion.aside>
       )}
