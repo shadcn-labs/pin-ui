@@ -338,23 +338,22 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 8px 0;
   text-align: center;
 }
 
 .stoast__done-badge {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   border-radius: 999px;
   background: rgb(0 130 251 / 0.12);
   color: #0082fb;
 }
 
 .stoast__done-badge svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.5;
