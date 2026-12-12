@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import PinMark from "./PinMark";
 import { LINKS } from "@/lib/links";
 import { formatStars, useGitHubStars } from "@/lib/useGitHubStars";
@@ -45,47 +45,30 @@ const slideOut: Transition = { duration: 0.22, ease: [0.4, 0, 1, 1] };
 /** Strong ease-out: starts fast, so the toast answers immediately. */
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
-/*
- * How the two views swap: a click slides in the direction of travel, reduced
- * motion only fades, and the keyboard (Escape, Enter/Space) swaps instantly.
- * The movement is a transform, so it runs on the compositor, and a 2px blur
- * blends the overlapping views into one motion. Exits are faster than entries.
- */
-type ViewMode = "slide" | "fade" | "instant";
-type ViewCustom = { direction: number; mode: ViewMode };
-
-const viewVariants: Variants = {
-  center: ({ mode }: ViewCustom) => ({
-    filter: "blur(0px)",
-    opacity: 1,
-    transform: "translateX(0px)",
-    transition: mode === "slide" ? { duration: 0.28, ease: easeOut } : { duration: mode === "fade" ? 0.15 : 0 },
+/** The two views slide in the direction of travel (`custom`: 1 forward, -1 back). */
+const slide: Variants = {
+  center: { filter: "blur(0px)", opacity: 1, transform: "translateX(0px)", transition: { duration: 0.28, ease: easeOut } },
+  enter: (direction: number) => ({ filter: "blur(2px)", opacity: 0, transform: `translateX(${direction * 40}px)` }),
+  exit: (direction: number) => ({
+    filter: "blur(2px)",
+    opacity: 0,
+    transform: `translateX(${direction * -40}px)`,
+    transition: { duration: 0.15, ease: easeOut },
   }),
-  enter: ({ direction, mode }: ViewCustom) =>
-    mode === "slide"
-      ? { filter: "blur(2px)", opacity: 0, transform: `translateX(${direction * 40}px)` }
-      : { filter: "blur(0px)", opacity: 0, transform: "translateX(0px)" },
-  exit: ({ direction, mode }: ViewCustom) =>
-    mode === "slide"
-      ? {
-          filter: "blur(2px)",
-          opacity: 0,
-          transform: `translateX(${direction * -40}px)`,
-          transition: { duration: 0.15, ease: easeOut },
-        }
-      : { opacity: 0, transition: { duration: mode === "fade" ? 0.1 : 0 } },
 };
 
 const allowed = (path: string) => PAGES.has(path);
 
 /*
- * The confirmation replaces the form (and its focused Subscribe button), so it
- * takes focus itself whenever it appears: screen readers announce it and the
- * next Tab reaches "Read the latest issue". A stable function, so React calls
- * it on mount only, not on every render.
+ * The confirmation replaces the form and its focused Subscribe button, so it
+ * takes focus itself, unless the visitor has moved on to something else on
+ * the page while the request was pending.
  */
 function focusOnMount(node: HTMLElement | null) {
-  node?.focus({ preventScroll: true });
+  const active = document.activeElement;
+  if (node && (active === document.body || node.closest(".stoast")?.contains(active))) {
+    node.focus({ preventScroll: true });
+  }
 }
 
 /** Shadcn Weekly's app icon: the newsletter's mark on its brand blue. */
@@ -125,13 +108,7 @@ export default function StarToast() {
   const onPage = allowed(pathname);
   const [view, setView] = useState<"main" | "weekly">("main");
   const [direction, setDirection] = useState(1);
-  const [viewMode, setViewMode] = useState<ViewMode>("slide");
-  /* going back returns focus to the card that opened the signup */
-  const [weeklyCard, setWeeklyCard] = useState<HTMLButtonElement | null>(null);
-  const returnFocus = useRef(false);
-  /* the signup view is held at the main view's height, so the toast never resizes */
-  const [mainView, setMainView] = useState<HTMLDivElement | null>(null);
-  const [mainHeight, setMainHeight] = useState<number>();
+  const weeklyCard = useRef<HTMLButtonElement>(null);
 
   /*
    * Arriving on a browsing page — by loading it, reloading it, or coming back
@@ -165,44 +142,21 @@ export default function StarToast() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  /* `fromKeyboard`: Escape, or a click whose `detail` is 0 (Enter/Space) */
-  const viewModeFor = (fromKeyboard: boolean): ViewMode => {
-    if (fromKeyboard) return "instant";
-    return reduced ? "fade" : "slide";
-  };
-
-  const showWeekly = (fromKeyboard = false) => {
+  const showWeekly = () => {
     setDirection(1);
-    setViewMode(viewModeFor(fromKeyboard));
     setView("weekly");
   };
 
-  const showMain = (fromKeyboard = false) => {
+  const showMain = () => {
     setDirection(-1);
-    setViewMode(viewModeFor(fromKeyboard));
-    returnFocus.current = true;
     setView("main");
+    // focus returns to the card that opened the signup (also when Motion reuses it mid-exit)
+    requestAnimationFrame(() => weeklyCard.current?.focus({ preventScroll: true }));
     if (status === "error") {
       setStatus("idle");
       setMessage("");
     }
   };
-
-  useEffect(() => {
-    if (weeklyCard && returnFocus.current) {
-      returnFocus.current = false;
-      weeklyCard.focus({ preventScroll: true });
-    }
-  }, [weeklyCard]);
-
-  useEffect(() => {
-    if (!mainView) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setMainHeight(entry.borderBoxSize[0]?.blockSize);
-    });
-    observer.observe(mainView);
-    return () => observer.disconnect();
-  }, [mainView]);
 
   const subscribe = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -231,7 +185,7 @@ export default function StarToast() {
   };
 
   const main = (
-    <div className="stoast__view" ref={setMainView}>
+    <div className="stoast__view">
       <PinMark className="stoast__mark" />
 
       <p className="stoast__title" id={titleId}>
@@ -266,10 +220,10 @@ export default function StarToast() {
 
       {/* in the soft fill, so the red Star stays the one loud thing; the newsletter's blue is in its icon */}
       <button
-        ref={setWeeklyCard}
+        ref={weeklyCard}
         type="button"
         className="stoast__weekly-card"
-        onClick={(event) => showWeekly(event.detail === 0)}
+        onClick={showWeekly}
       >
         <ShadcnWeeklyIcon className="stoast__weekly-icon" />
         <span className="stoast__weekly-text">
@@ -284,14 +238,13 @@ export default function StarToast() {
   );
 
   const weekly = (
-    <div className="stoast__view" style={{ minHeight: mainHeight }}>
+    <div className="stoast__view">
       <div className="stoast__weekly-head">
         <ShadcnWeeklyIcon className="stoast__weekly-head-icon" />
         Shadcn Weekly
       </div>
 
       {status === "success" ? (
-        /* the confirmation takes over the view, centred in the space the form used */
         <div className="stoast__done">
           <span className="stoast__done-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24">
@@ -408,7 +361,7 @@ export default function StarToast() {
           exit={reduced ? { opacity: 0 } : { opacity: 0, x: 48, transition: slideOut }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
-            if (view === "weekly") showMain(true);
+            if (view === "weekly") showMain();
             else close();
           }}
         >
@@ -416,7 +369,7 @@ export default function StarToast() {
             <button
               type="button"
               className="stoast__corner stoast__corner--back"
-              onClick={(event) => showMain(event.detail === 0)}
+              onClick={showMain}
               aria-label="Back"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -430,20 +383,16 @@ export default function StarToast() {
             </svg>
           </button>
 
-          <div className="stoast__views">
-            <AnimatePresence initial={false} mode="popLayout" custom={{ direction, mode: viewMode }}>
-              <motion.div
-                key={view}
-                custom={{ direction, mode: viewMode }}
-                variants={viewVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                {view === "main" ? main : weekly}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+          {/* reduced motion: Motion skips the movement and keeps the fades */}
+          <MotionConfig reducedMotion="user">
+            <div className="stoast__views">
+              <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                <motion.div key={view} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
+                  {view === "main" ? main : weekly}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </MotionConfig>
         </motion.aside>
       )}
     </AnimatePresence>

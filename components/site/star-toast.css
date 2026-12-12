@@ -332,14 +332,13 @@
   color: var(--pin-red);
 }
 
-/* subscribed: the confirmation takes over the view, centred in the space the form used */
+/* subscribed: the confirmation takes over the view */
 .stoast__done {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
+  padding: 8px 0;
   text-align: center;
 }
 
