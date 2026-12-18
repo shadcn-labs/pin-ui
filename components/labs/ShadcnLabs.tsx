@@ -40,8 +40,15 @@ const MEMBERS = [
   { name: "editorcn", href: "https://editorcn.vercel.app" },
   { name: "pdfcn", href: "https://pdfcn.dev" },
   { name: "shadercn", href: "https://shadercn.run" },
+  { name: "inspectcn", href: "https://inspectcn.arhamkhnz.com" },
+  { name: "mdxcn", href: "https://mdxcn.dev" },
+  { name: "snapcn", href: "https://snapcn.dev" },
+  { name: "form-builder", href: "https://www.shadcn-form.com" },
+  { name: "transition-kit", href: "https://transition-kit.space" },
   { name: "startercn", href: "https://startercn.vercel.app" },
   { name: "shadcn-cssinjs", href: "https://shadcn-cssinjs.com" },
+  { name: "shadcn-remix", href: "https://www.shadcn-remix.com" },
+  { name: "shadcn-effect", href: "https://shadcn-effect.com" },
   { name: "skills", href: "https://www.skills.sh/shadcn-labs/skills" },
 ];
 
