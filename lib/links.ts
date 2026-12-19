@@ -10,6 +10,8 @@ export const LINKS = {
   /** The repository this site is built from. */
   github: "https://github.com/shadcn-labs/Pin-UI",
   x: "https://x.com/RachitThakur146",
+  /** The latest Shadcn Weekly issue, the Shadcn Labs newsletter the star toast offers. */
+  shadcnWeeklyLatest: "https://www.shadcnweekly.com/issue/latest",
   /**
    * The board the components were found on.
    *
