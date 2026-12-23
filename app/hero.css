@@ -351,6 +351,15 @@
   text-decoration: none;
 }
 
+/* the button tilts inside its own still box, so a tilt never moves the edge out from under the pointer */
+.hero__stampTilt {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* the torn-edge shape, masked so it takes the theme's colour */
 .hero__stampShape {
   position: absolute;

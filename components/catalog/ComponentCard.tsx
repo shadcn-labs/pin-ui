@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { thumbOf, wallOf, type Entry } from "@/components/library/registry";
+import { quietMoment } from "@/lib/quiet";
 import CreatorDot from "./CreatorDot";
+import DropTag from "./DropTag";
 
 /**
  * A card on the shelf.
@@ -105,10 +107,15 @@ export default function ComponentCard({
       { threshold: [0, 0.35, 0.6] },
     );
 
-    loader.observe(cell);
+    /* the clips wait until the page itself is on screen: on a phone's connection they would hold it back */
+    let gone = false;
+    void quietMoment().then(() => {
+      if (!gone) loader.observe(cell);
+    });
     watcher.observe(cell);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      gone = true;
       loader.disconnect();
       watcher.disconnect();
       document.removeEventListener("visibilitychange", sync);
@@ -210,7 +217,7 @@ export default function ComponentCard({
         <span className="card__foot">
           <span className="card__title">
             {entry.name}
-            {entry.isNew && <span className="card__new">New</span>}
+            {entry.isDrop ? <DropTag /> : entry.isNew && <span className="card__new">New</span>}
             {entry.creator && <CreatorDot {...entry.creator} />}
           </span>
           {/* the arrow sits at the design's angle and straightens on hover */}

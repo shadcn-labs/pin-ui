@@ -13,13 +13,22 @@ import { lenisRef } from "@/lib/lenis";
  *
  * Nobody who has asked for reduced motion gets it — they get the browser's
  * plain scrolling. It renders nothing.
+ *
+ * Its loop runs only while there is a glide to draw. Left to itself Lenis asks
+ * for every frame the screen has, for as long as the page is open, and each one
+ * makes the browser go through a whole frame for nothing: about an eighth of
+ * the main thread on a 144Hz screen, and a phone's battery. So the loop starts
+ * with whatever can start a glide, and stops when the page has come to rest.
  */
+
+/* how long the loop waits for a glide to begin before it stops again, in ms */
+const LINGER = 200;
 export default function LenisScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
-      autoRaf: true,
+      autoRaf: false,
       lerp: 0.1,
       wheelMultiplier: 1,
       smoothWheel: true,
@@ -30,7 +39,30 @@ export default function LenisScroll() {
     });
     lenisRef.current = lenis;
 
+    let raf = 0;
+    let until = 0;
+    const tick = (time: number) => {
+      lenis.raf(time);
+      raf = lenis.isScrolling === "smooth" || time < until ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      until = performance.now() + LINGER;
+      if (raf) return;
+      /* the pause was not part of the glide: its first step is one frame long */
+      lenis.time = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    /* a glide asked for in code: the phone menu, a link to a section */
+    const glide = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args) => {
+      wake();
+      glide(...args);
+    };
+    window.addEventListener("wheel", wake, { passive: true, capture: true });
+
     return () => {
+      window.removeEventListener("wheel", wake, { capture: true });
+      cancelAnimationFrame(raf);
       lenis.destroy();
       lenisRef.current = null;
     };

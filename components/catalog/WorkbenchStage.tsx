@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import CodeBlock, { type CodePane } from "./CodeBlock";
+import DropTag from "./DropTag";
 import InstallBlock from "./InstallBlock";
 import ChipsEditor, { type ChipsSettings } from "./ChipsEditor";
 import RequestChip from "./RequestChip";
@@ -53,6 +54,15 @@ const CoverDrop = dynamic(() => import("@/components/library/cover-drop/CoverDro
 const ClothSelect = dynamic(() => import("@/components/library/cloth-select/ClothSelect"));
 const BoardingPass = dynamic(() => import("@/components/library/boarding-pass/BoardingPass"));
 const Unfold = dynamic(() => import("@/components/library/unfold/Unfold"));
+const ChatReactions = dynamic(() => import("@/components/library/chat-reactions/ChatReactions"));
+const EditPrompt = dynamic(() => import("@/components/library/edit-prompt/EditPrompt"));
+const CodeStream = dynamic(() => import("@/components/library/code-stream/CodeStream"));
+const ThinkingTimeline = dynamic(() => import("@/components/library/thinking-timeline/ThinkingTimeline"));
+const AIRangeControl = dynamic(() => import("@/components/library/ai-range-control/AIRangeControl"));
+const ImageLoader = dynamic(() => import("@/components/library/image-loader/ImageLoader"));
+
+/* the Christmas drop's snow, fetched only for the six and never on the server */
+const SnowField = dynamic(() => import("./snow/SnowField"), { ssr: false });
 
 /**
  * The stage — Figma 345:21.
@@ -84,6 +94,8 @@ export default function WorkbenchStage({
    * page that has not been touched stays silent.
    */
   const [sound, setSound] = useState(true);
+  /* how many times the component has been started over from the bar */
+  const [run, setRun] = useState(0);
   /* the Chips' layout and corner, edited live from the panel above them */
   const [chips, setChips] = useState<ChipsSettings>({ corner: 20, shadow: 50, rows: 2 });
 
@@ -109,8 +121,9 @@ export default function WorkbenchStage({
         right state whether or not a frame is ever produced, and they cost
         nothing while nobody is touching them.
       */}
-      <div className={`wbstage__frame${opened ? " wbstage__frame--compact" : ""}`}>
+      <div className={`wbstage__frame${opened ? " wbstage__frame--compact" : ""}${entry.isDrop ? " wbstage__frame--snow" : ""}`}>
         <div className="wbstage__field" style={{ background: field }} aria-hidden="true" />
+        {entry.isDrop && <SnowField theme={theme} />}
 
         <div
           className={`wbstage__hold${entry.fill ? " wbstage__hold--fill" : ""}${entry.wide ? " wbstage__hold--wide" : ""}${
@@ -165,6 +178,12 @@ export default function WorkbenchStage({
           )}
           {entry.slug === "boarding-pass" && <BoardingPass theme={theme} sound={sound} />}
           {entry.slug === "unfold" && <Unfold fill />}
+          {entry.slug === "chat-reactions" && <ChatReactions key={run} theme={theme} />}
+          {entry.slug === "edit-prompt" && <EditPrompt fill theme={theme} run={run} />}
+          {entry.slug === "code-stream" && <CodeStream fill theme={theme} run={run} />}
+          {entry.slug === "thinking-timeline" && <ThinkingTimeline theme={theme} run={run} />}
+          {entry.slug === "ai-range-control" && <AIRangeControl theme={theme} />}
+          {entry.slug === "image-loader" && <ImageLoader theme={theme} run={run} />}
           {/* the switch is real: once its effect has covered the scene, the site's own theme follows */}
           {entry.slug === "theme-switch" && (
             <ThemeSwitch
@@ -224,6 +243,25 @@ export default function WorkbenchStage({
                 </svg>
               ),
             },
+            /* only a component that plays through and rests gets a reload */
+            ...(entry.replay
+              ? [
+                  {
+                    id: "reload",
+                    kind: "action" as const,
+                    divided: true,
+                    label: "Reload",
+                    onClick: () => setRun((n) => n + 1),
+                    iconKey: "reload",
+                    icon: (
+                      /* lucide: rotate-cw — a turn for every press */
+                      <svg key={run} className={run ? "wbbar__turn" : undefined} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M17.5 10a7.5 7.5 0 1 1-7.5-7.5c2.1 0 4.117.833 5.617 2.283L17.5 6.667M17.5 2.5v4.167h-4.167" />
+                      </svg>
+                    ),
+                  },
+                ]
+              : []),
             /* only a component that makes sound gets a speaker */
             ...(entry.sound
               ? [
@@ -264,7 +302,7 @@ export default function WorkbenchStage({
             <section className="wbinfo" aria-label={`About ${entry.name}`}>
               <h2 className="wbinfo__name">
                 {entry.name}
-                {entry.isNew && <span className="wbinfo__new">New</span>}
+                {entry.isDrop ? <DropTag className="wbinfo__drop" /> : entry.isNew && <span className="wbinfo__new">New</span>}
               </h2>
               <p className="wbinfo__lead">{entry.tagline}</p>
 

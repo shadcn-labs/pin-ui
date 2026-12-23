@@ -54,7 +54,6 @@
 }
 
 .thint__rock {
-  transform-box: view-box;
   animation: thint-rock 3.2s ease-in-out calc(var(--thint-wait) + 1.3s) infinite alternate;
 }
 

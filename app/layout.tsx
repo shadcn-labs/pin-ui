@@ -6,8 +6,7 @@ import { Caveat, Manrope, Newsreader, Roboto_Condensed, Tinos } from "next/font/
 import { LINKS } from "@/lib/links";
 import { SITE_URL } from "@/lib/site";
 import FaviconSync from "@/components/site/FaviconSync";
-import BlocxGate from "@/components/site/BlocxGate";
-import StarToast from "@/components/site/StarToast";
+import Latecomers from "@/components/site/Latecomers";
 import NoFlashScript from "@/components/site/NoFlashScript";
 import {
   DEFAULT_THEME,
@@ -71,15 +70,16 @@ const robotoCondensed = Roboto_Condensed({
 
 /*
  * Caveat is the hand the "switch theme" note beside the logo is written in.
- * The note is at the top of almost every page, so this one is preloaded — a
- * fallback face swapping into script a second late is exactly the jolt a
- * handwritten aside should not make.
+ * Not preloaded: at 50KB it would come down ahead of the page itself, for a note
+ * that is only written once the page is up. ThemeHint waits for the face before
+ * it writes, so no fallback is ever seen swapping into script.
  */
 const scribble = Caveat({
   subsets: ["latin"],
   weight: ["600"],
   variable: "--font-scribble",
   display: "swap",
+  preload: false,
 });
 
 /* What a link preview says. The tab says less — see `title` below. */
@@ -239,10 +239,8 @@ export default function RootLayout({
       <body>
         <FaviconSync />
         {children}
-        {/* the way in to Blocx: lives here so it survives the change of page */}
-        <BlocxGate />
-        {/* "Liking Pin UI so far?": a star, a follow and Shadcn Weekly, asked once a visit on the browsing pages */}
-        <StarToast />
+        {/* the way in to Blocx, and the "Liking Pin UI so far?" toast: here so they survive the change of page */}
+        <Latecomers />
         {/*
           Vercel Web Analytics: page views counted in aggregate, with no cookies
           and no cross-site tracking. It only reports from a Vercel deployment —

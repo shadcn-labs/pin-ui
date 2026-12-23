@@ -4,8 +4,9 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 
 /**
- * The stage's toolbar: shrink, source and — for a component that makes
- * sound — the speaker.
+ * The stage's toolbar: shrink, source and, set apart after them, what acts on
+ * the component itself — reload for one that plays through, the speaker for one
+ * that makes sound.
  *
  * One highlight glides under the pointer from button to button rather than
  * each square switching itself on and off, and one tooltip rides above it the
@@ -22,10 +23,10 @@ export type StageBarItem = {
   /** What the tooltip and screen readers say, for the current state. */
   label: string;
   onClick: () => void;
-  /** A toggle's state. */
-  pressed: boolean;
-  /** "panel" opens something and goes red while open; "toggle" only changes its icon. */
-  kind: "panel" | "toggle";
+  /** A toggle's state. An action has none. */
+  pressed?: boolean;
+  /** "panel" opens something and goes red while open; "toggle" only changes its icon; "action" just does it. */
+  kind: "panel" | "toggle" | "action";
   /** The icon for the current state; it swaps when `iconKey` changes. */
   icon: ReactNode;
   iconKey: string;

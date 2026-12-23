@@ -48,6 +48,12 @@ export type RegistryItem = {
 const FACES: Record<string, string | null> = {
   "balance-card": "Inter Tight",
   chips: "Poppins (600, 700 and 800)",
+  "chat-reactions": "Geist (400 and 500)",
+  "edit-prompt": "Geist (400 and 500)",
+  "code-stream": "Geist (400 and 500), with Geist Mono (400) for the code",
+  "thinking-timeline": "Geist (400 and 500)",
+  "ai-range-control": "Geist (400 and 500)",
+  "image-loader": "Geist (400 and 500)",
   "otp-input": null,
   "add-member": "Plus Jakarta Sans",
   weather: "Inter Tight",
@@ -225,6 +231,20 @@ function docsFor(entry: FullEntry): string {
     lines.push(
       "",
       "The font is not part of this package: copy minecraft.woff2 and minecraft.woff from https://github.com/shadcn-labs/Pin-UI/tree/main/public/library/unfold into public/library/unfold in your project, or change the @font-face at the top of unfold.css. Every unfold-*.ts file must sit beside Unfold.tsx. It needs @react-three/fiber and @react-three/drei. Built on unfold by Dakshi (MIT): https://github.com/Dksie09/unfold — a fan piece, not affiliated with Mojang or Microsoft.",
+    );
+  }
+
+  if (entry.slug === "chat-reactions") {
+    lines.push(
+      "",
+      "The mark beside the model's name is not part of this package: `logo` defaults to /library/grok.webp. Copy it from https://github.com/shadcn-labs/Pin-UI/tree/main/public/library/grok.webp, or point it at your own model's. The prompt and the answers are written into ChatReactions.tsx.",
+    );
+  }
+
+  if (entry.slug === "image-loader") {
+    lines.push(
+      "",
+      "The sample picture is not part of this package: pass your own `src`. It rests on the finished image: change `run` to generate it again, or pass `loop` to have it start again on its own.",
     );
   }
 

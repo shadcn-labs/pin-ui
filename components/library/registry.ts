@@ -38,6 +38,7 @@ export type PropSpec = {
  * shelf is its place in LIBRARY, newest first.
  */
 export const CATEGORIES = [
+  { id: "christmas", name: "Christmas drop" },
   { id: "controls", name: "Inputs & controls" },
   { id: "cards", name: "Cards & widgets" },
   { id: "media", name: "Audio & media" },
@@ -113,6 +114,11 @@ export type Entry = {
    */
   spill?: boolean;
   /**
+   * It plays something through and comes to rest: the stage's bar gets a reload
+   * button, which starts it over.
+   */
+  replay?: boolean;
+  /**
    * The field behind the shelf and carousel loop, when the loop was recorded
    * on a different field from the stage's light one — the Egg OTP loop is
    * recorded in its dark theme.
@@ -124,6 +130,11 @@ export type Entry = {
    * landing page shows, so the two can never disagree.
    */
   isNew?: boolean;
+  /**
+   * Part of the Christmas drop: it wears the drop's own glowing tag in place of
+   * "New", and snow falls behind it on its stage. Set below from its category.
+   */
+  isDrop?: boolean;
   /** Which shelf it sits on, in the sidebar and on the index page. */
   category: CategoryId;
   /**
@@ -139,6 +150,104 @@ export type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+  /* ── the Christmas drop ── */
+  {
+    slug: "chat-reactions",
+    category: "christmas",
+    name: "Reaction",
+    /* a recording of the live chat, dark then light: copied, liked, disliked with a reason, and asked again */
+    clip: "/clips/loop/chat-reactions.mp4",
+    poster: "/clips/loop/chat-reactions.jpg",
+    sound: false,
+    /* a hair over the frame: the loop turns light half-way, and the dark field must not show round it */
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    /* the chat is 480px wide: it gets the room it was drawn in */
+    wide: true,
+    /* the tooltips and the reasons rise above the bar: the stage shows them rather than scrolling to them */
+    spill: true,
+    replay: true,
+  },
+  {
+    slug: "edit-prompt",
+    category: "christmas",
+    name: "Edit Prompt",
+    /* a recording of the live prompt, dark then light: edited in place, sent again, and flipped between its versions */
+    clip: "/clips/loop/edit-prompt.mp4",
+    poster: "/clips/loop/edit-prompt.jpg",
+    sound: false,
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    /* a scene: the conversation fills the whole stage */
+    fill: true,
+    replay: true,
+  },
+  {
+    slug: "code-stream",
+    category: "christmas",
+    name: "Code Stream",
+    /* a recording of the live block, dark then light: thinking, writing itself out, and copied */
+    clip: "/clips/loop/code-stream.mp4",
+    poster: "/clips/loop/code-stream.jpg",
+    sound: false,
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    /* a scene: the thread and its glow fill the whole stage */
+    fill: true,
+    replay: true,
+  },
+  {
+    slug: "thinking-timeline",
+    category: "christmas",
+    name: "Thinking Timeline",
+    /* a recording of the live timeline, dark then light: working down its steps, then folded away and opened */
+    clip: "/clips/loop/thinking-timeline.mp4",
+    poster: "/clips/loop/thinking-timeline.jpg",
+    sound: false,
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    /* the timeline is 520px wide: it gets the room it was drawn in */
+    wide: true,
+    replay: true,
+  },
+  {
+    slug: "ai-range-control",
+    category: "christmas",
+    name: "AI Range Control",
+    /* a recording of the live control, dark then light: dragged from Low to Max, and its model changed */
+    clip: "/clips/loop/ai-range-control.mp4",
+    poster: "/clips/loop/ai-range-control.jpg",
+    sound: false,
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    /* the model menu falls well past the card: the stage shows it rather than scrolling to it */
+    spill: true,
+  },
+  {
+    slug: "image-loader",
+    category: "christmas",
+    name: "Image Loader",
+    /* a recording of the live loader, dark then light: the picture coming out of the noise */
+    clip: "/clips/loop/image-loader.mp4",
+    poster: "/clips/loop/image-loader.jpg",
+    sound: false,
+    zoom: 1.01,
+    stage: "#d5dfed",
+    stageDark: "#0b0c0f",
+    clipStage: "#0b0c0f",
+    replay: true,
+  },
+  /* ── the rest, newest first ── */
   {
     slug: "cloth-select",
     category: "controls",
@@ -652,10 +761,10 @@ const ENTRIES: Entry[] = [
 ];
 
 /**
- * How many of the newest components the landing page shows under the hero.
- * Those, and only those, wear the "New" tag — on the landing shelf, the
- * library index, the sidebar and their own pages. Add a component to the top
- * of the list and the oldest of them hands its tag on.
+ * How many of the newest components the landing page's shelf shows, the
+ * Christmas drop aside. Those wear the "New" tag — on the landing shelf, the
+ * library index, the sidebar and their own pages. Add a component to the top of
+ * the list and the oldest of them hands its tag on.
  */
 export const LANDING_SHOWN = 5;
 
@@ -681,8 +790,18 @@ export function wallOf(clip: string): string {
   return clip.replace(/^\/clips\/loop\//, "/clips/wall/");
 }
 
-/** The library, newest first, with "New" set on the ones the landing page shows. */
-export const LIBRARY: Entry[] = ENTRIES.map((entry, i) => ({ ...entry, isNew: i < LANDING_SHOWN }));
+/* the drop has a section of its own on the landing page, so the shelf under it counts without it */
+const isDrop = (entry: Entry) => entry.category === "christmas";
+const NEWEST = new Set(ENTRIES.filter((entry) => !isDrop(entry)).slice(0, LANDING_SHOWN));
+
+/** The library, newest first, with "New" set on the ones the landing's shelf shows and the Christmas drop marked. */
+export const LIBRARY: Entry[] = ENTRIES.map((entry) => ({ ...entry, isNew: NEWEST.has(entry), isDrop: isDrop(entry) }));
+
+/** The Christmas drop: the landing page's own section for it. */
+export const DROP = LIBRARY.filter((entry) => entry.isDrop);
+
+/** The newest of the rest: the landing's shelf. */
+export const LANDING = LIBRARY.filter((entry) => entry.isNew);
 
 
 export const bySlug = (slug: string) => LIBRARY.find((entry) => entry.slug === slug);

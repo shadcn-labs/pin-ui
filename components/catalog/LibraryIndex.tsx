@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BlocksLink from "@/components/site/BlocksLink";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import ThemeMark from "@/components/site/ThemeMark";
 import SponsorNavLink from "@/sponsor/SponsorNavLink";
 import MobileMenu from "@/components/site/MobileMenu";
@@ -12,7 +12,6 @@ import SiteFooter from "../hero/SiteFooter";
 import ComponentCard from "./ComponentCard";
 import { LIBRARY, byCategory, type Entry } from "@/components/library/registry";
 import { LINKS } from "@/lib/links";
-import { softSpring } from "@/lib/motion";
 import "./library.css";
 
 /** How many of the newest open the page, ahead of the shelves. */
@@ -20,6 +19,7 @@ const LATEST = 3;
 
 /** A line under each shelf's name, saying what is on it. */
 const NOTES: Record<string, string> = {
+  christmas: "Six pieces of an AI conversation, wrapped for Christmas.",
   controls: "Things you press, pull and type into — each with a feel of its own.",
   cards: "Self-contained cards that carry a whole small flow.",
   media: "Sound you can see: recording, scrubbing and playing back.",
@@ -95,15 +95,6 @@ export default function LibraryIndex() {
     setCurrent(id);
   }
 
-  const rise = (delay = 0) =>
-    reduced
-      ? {}
-      : ({
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { ...softSpring, delay },
-        } as const);
-
   return (
     <div className="site lib-page cards-v2">
       <header className="lib__bar" data-scrolled={scrolled}>
@@ -137,19 +128,19 @@ export default function LibraryIndex() {
 
       <main className="lib" id="top">
         <section className="lib__intro">
-          <motion.p className="lib__eyebrow" {...rise()}>
+          <p className="lib__eyebrow lib__rise">
             The library
-          </motion.p>
-          <motion.h1 className="lib__title" {...rise(0.05)}>
+          </p>
+          <h1 className="lib__title lib__rise">
             All components
             <span className="lib__total" aria-label={`${LIBRARY.length} components`}>
               {LIBRARY.length}
             </span>
-          </motion.h1>
-          <motion.p className="lib__lead" {...rise(0.1)}>
+          </h1>
+          <p className="lib__lead lib__rise">
             Every one started as a Pinterest pin and ends as a single file you own. Each card plays
             as it comes into view; open one to play with it live and copy the source.
-          </motion.p>
+          </p>
         </section>
 
         <div className="lib__jumpWrap">

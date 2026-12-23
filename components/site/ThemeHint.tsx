@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { quietMoment } from "@/lib/quiet";
 import { usePinTheme } from "@/lib/theme";
 import "./theme-hint.css";
 
@@ -57,7 +58,7 @@ export default function ThemeHint({
   const [g, setG] = useState<Geometry | null>(null);
   const { turns } = usePinTheme();
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const self = ref.current;
     const host = self?.parentElement;
     if (!self || !host) return;
@@ -165,20 +166,36 @@ export default function ThemeHint({
       setG({ tx, ty, fs, d, head, ox: sx, oy: sy });
     };
 
-    layout();
-    const observer = new ResizeObserver(layout);
-    observer.observe(host);
-    void document.fonts?.ready.then(layout);
     /*
-     * The mark can arrive on a shared-layout flight, and a page can still be
-     * settling its fonts and entrances; measure again as it does.
+     * Written once the page is up — measuring the lockup any sooner would lay
+     * the whole page out as it wakes — and once its own hand is there
+     * (app/layout.tsx does not preload it), or in whatever stands in for it if
+     * that takes too long.
      */
-    const timers = [250, 700, 1500, 3000].map((ms) => window.setTimeout(layout, ms));
-    window.addEventListener("load", layout);
+    let gone = false;
+    let timers: number[] = [];
+    const observer = new ResizeObserver(layout);
+    const hand = () => {
+      const face = getComputedStyle(self).getPropertyValue("--font-scribble").split(",")[0].trim();
+      const there = face && document.fonts ? document.fonts.load(`600 20px ${face}`, "switch theme").catch(() => null) : null;
+      return Promise.race([there, new Promise((r) => window.setTimeout(r, 2500))]);
+    };
+    void quietMoment()
+      .then(hand)
+      .then(() => {
+        if (gone) return;
+        layout();
+        observer.observe(host);
+        /*
+         * The mark can arrive on a shared-layout flight, and a page can still be
+         * settling its fonts and entrances; measure again as it does.
+         */
+        timers = [250, 700, 1500, 3000].map((ms) => window.setTimeout(layout, ms));
+      });
     return () => {
+      gone = true;
       observer.disconnect();
       timers.forEach((t) => window.clearTimeout(t));
-      window.removeEventListener("load", layout);
     };
   }, [mark, word, under, still]);
 
@@ -187,11 +204,10 @@ export default function ThemeHint({
       {g && (
         /* keyed on the theme's turns, so every switch draws it again — unless it is still */
         <span className="thint__draw" key={still ? "still" : turns} data-replay={(!still && turns > 0) || undefined}>
-          <svg className="thint__svg" width="1" height="1">
-            <g className="thint__rock" style={{ transformOrigin: `${g.ox}px ${g.oy}px` }}>
-              <path className="thint__line" d={g.d} pathLength={1} />
-              <path className="thint__head" d={g.head} pathLength={1} />
-            </g>
+          {/* the drawing itself rocks, not a group inside it: that is a move the compositor can make on its own */}
+          <svg className="thint__svg thint__rock" width="1" height="1" style={{ transformOrigin: `${g.ox}px ${g.oy}px` }}>
+            <path className="thint__line" d={g.d} pathLength={1} />
+            <path className="thint__head" d={g.head} pathLength={1} />
           </svg>
           <span
             className="thint__text"

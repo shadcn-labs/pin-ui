@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import { quietMoment } from "@/lib/quiet";
 import { LIBRARY, thumbOf, wallOf } from "../library/registry";
 
 /**
@@ -22,7 +23,7 @@ import { LIBRARY, thumbOf, wallOf } from "../library/registry";
  *
  * Only what can be seen moves. A tile fetches its clip once it is in the frame,
  * plays only while it stays there, and lets the clip go when it leaves, so the
- * wall never holds more video than it shows — and on a phone it plays only a
+ * wall never holds more video, or more players, than it shows — and on a phone it plays only a
  * few tiles at once, the rest drifting by as stills. The loop itself stops
  * whenever the hero is off screen. Reduced motion, a hidden tab or a
  * data-saver hold everything still.
@@ -70,7 +71,8 @@ export default function HeroWall() {
         spans.current[r] = pass.getBoundingClientRect().width + gap;
       });
       const width = spans.current[0];
-      if (width) setPasses(Math.max(2, Math.ceil(wall.clientWidth / width) + 1));
+      /* in slices: the copies are a lot of tiles, and nobody is waiting for them */
+      if (width) startTransition(() => setPasses(Math.max(2, Math.ceil(wall.clientWidth / width) + 1)));
       /* the drift is a CSS animation over one pass, at each row's own pace */
       trackRefs.current.forEach((track, r) => {
         const span = spans.current[r];
@@ -84,23 +86,20 @@ export default function HeroWall() {
      * needs — a second render of the wall and a layout of it — and doing that
      * the moment the page hydrates made the start-up's longest task longer
      * still. The server's single pass already fills the frame, so the copies
-     * can wait for the first idle moment; the drift only starts once they exist.
+     * wait until the page is on screen and quiet; the drift, and the clips, only
+     * start once they exist.
      * The observer starts then too: observing measures at once, which would
      * bring the same work straight back into start-up.
      */
+    let gone = false;
     const observer = new ResizeObserver(measure);
-    type Idle = (callback: () => void, options?: { timeout: number }) => number;
-    const idle: Idle = window.requestIdleCallback ?? ((callback) => window.setTimeout(callback, 1));
-    const cancel: (handle: number) => void = window.cancelIdleCallback ?? window.clearTimeout;
-    const first = idle(
-      () => {
-        measure();
-        observer.observe(wall);
-      },
-      { timeout: 600 },
-    );
+    void quietMoment().then(() => {
+      if (gone) return;
+      measure();
+      observer.observe(wall);
+    });
     return () => {
-      cancel(first);
+      gone = true;
       observer.disconnect();
     };
   }, []);
@@ -146,12 +145,21 @@ export default function HeroWall() {
    */
   useEffect(() => {
     const wall = wallRef.current;
-    if (!wall) return;
-    const videos = Array.from(wall.querySelectorAll<HTMLVideoElement>("video"));
-    /* how strongly each tile's row is drawn: the claim's rows are faint, the lower ones full */
-    const strength = new Map(
-      videos.map((video) => [video, parseFloat(video.closest<HTMLElement>(".hwall__row")?.style.opacity || "1") || 1]),
-    );
+    /* once the copies are in, which is after start-up: until then the stills are the wall */
+    if (!wall || passes < 2) return;
+    /*
+     * A tile is only its still until its clip is wanted: the player is made then,
+     * and taken away again once the tile has left the frame. Dozens of tiles, a
+     * handful of them playing — made up front, the rest would be players the
+     * page builds and lays out on arrival for nothing.
+     */
+    const tiles = Array.from(wall.querySelectorAll<HTMLElement>(".hwall__tile")).map((el) => ({
+      el,
+      video: null as HTMLVideoElement | null,
+      /* how strongly its row is drawn: the claim's rows are faint, the lower ones full */
+      strength: parseFloat(el.closest<HTMLElement>(".hwall__row")?.style.opacity || "1") || 1,
+    }));
+    type Tile = (typeof tiles)[number];
 
     const still = () =>
       reduced ||
@@ -167,23 +175,6 @@ export default function HeroWall() {
       return modest ? 2 : 4;
     };
 
-    const play = (video: HTMLVideoElement) => {
-      if (!video.getAttribute("src")) {
-        video.src = video.dataset.src ?? "";
-        video.preload = "auto";
-      }
-      if (video.paused) void video.play().catch(() => {});
-    };
-    /* out of the frame: stop, and hand the decoder and the buffer back */
-    const release = (video: HTMLVideoElement) => {
-      if (!video.paused) video.pause();
-      if (video.getAttribute("src")) {
-        video.removeAttribute("src");
-        video.load();
-      }
-      delete video.dataset.live;
-    };
-
     /* a clip is only shown over its still once it has frames, so one that cannot start never covers it */
     const onPlaying = (event: Event) => {
       (event.currentTarget as HTMLVideoElement).dataset.live = "";
@@ -191,11 +182,35 @@ export default function HeroWall() {
     const onGone = (event: Event) => {
       delete (event.currentTarget as HTMLVideoElement).dataset.live;
     };
-    for (const video of videos) {
-      video.addEventListener("playing", onPlaying);
-      video.addEventListener("emptied", onGone);
-      video.addEventListener("error", onGone);
-    }
+
+    const play = (tile: Tile) => {
+      if (!tile.video) {
+        const video = document.createElement("video");
+        video.className = "hwall__media hwall__clip";
+        video.muted = true;
+        video.playsInline = true;
+        video.loop = true;
+        video.tabIndex = -1;
+        video.preload = "auto";
+        video.addEventListener("playing", onPlaying);
+        video.addEventListener("emptied", onGone);
+        video.addEventListener("error", onGone);
+        video.src = tile.el.dataset.clip ?? "";
+        tile.el.append(video);
+        tile.video = video;
+      }
+      if (tile.video.paused) void tile.video.play().catch(() => {});
+    };
+    /* out of the frame: stop, and hand the decoder and the buffer back */
+    const release = (tile: Tile) => {
+      const { video } = tile;
+      if (!video) return;
+      tile.video = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.remove();
+    };
 
     let onScreen = true;
     const sample = () => {
@@ -203,23 +218,24 @@ export default function HeroWall() {
       const top = Math.max(frame.top, 0);
       const bottom = Math.min(frame.bottom, window.innerHeight);
       const quiet = still() || !onScreen;
-      const seen: { video: HTMLVideoElement; score: number }[] = [];
-      for (const video of videos) {
-        const r = video.getBoundingClientRect();
+      const seen: { tile: Tile; score: number }[] = [];
+      for (const tile of tiles) {
+        const r = tile.el.getBoundingClientRect();
         const w = Math.min(r.right, frame.right) - Math.max(r.left, frame.left);
         const h = Math.min(r.bottom, bottom) - Math.max(r.top, top);
         const share = w > 0 && h > 0 ? (w * h) / (r.width * r.height || 1) : 0;
         /* in view: at least a fiftieth of the tile is inside the frame */
-        if (share > 0.02 && !quiet) seen.push({ video, score: share * (strength.get(video) ?? 1) });
-        else if (!onScreen || share <= 0.02) release(video);
-        else if (!video.paused) video.pause();
+        if (share > 0.02 && !quiet) seen.push({ tile, score: share * tile.strength });
+        else if (!onScreen || share <= 0.02) release(tile);
+        else tile.video?.pause();
       }
       /* the ones already playing keep their place, so tiles do not trade off with every sample */
-      seen.sort((a, b) => Number(a.video.paused) - Number(b.video.paused) || b.score - a.score);
+      const idle = ({ video }: Tile) => Number(!video || video.paused);
+      seen.sort((a, b) => idle(a.tile) - idle(b.tile) || b.score - a.score);
       const allowed = budget();
-      seen.forEach(({ video }, i) => {
-        if (i < allowed) play(video);
-        else if (!video.paused) video.pause();
+      seen.forEach(({ tile }, i) => {
+        if (i < allowed) play(tile);
+        else tile.video?.pause();
       });
     };
 
@@ -255,11 +271,7 @@ export default function HeroWall() {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sample);
       small.removeEventListener("change", sample);
-      for (const video of videos) {
-        video.removeEventListener("playing", onPlaying);
-        video.removeEventListener("emptied", onGone);
-        video.removeEventListener("error", onGone);
-      }
+      tiles.forEach(release);
     };
   }, [reduced, passes]);
 
@@ -285,7 +297,7 @@ export default function HeroWall() {
               {Array.from({ length: passes }, (_, p) => (
                 <div key={p} className="hwall__pass">
                   {row.map((entry, c) => (
-                    <div key={c} className="hwall__tile" style={{ background: entry.clipStage ?? entry.stage }}>
+                    <div key={c} className="hwall__tile" data-clip={wallOf(entry.clip!)} style={{ background: entry.clipStage ?? entry.stage }}>
                       {/*
                         Every tile's still is an image under its clip: the first
                         pass, which the frame opens on, loads at once, and the
@@ -308,22 +320,6 @@ export default function HeroWall() {
                         loading={p === 0 && c < 2 ? "eager" : "lazy"}
                         decoding="async"
                       />
-                      {/*
-                        Every row plays: even the faint top row is plainly seen on
-                        the dark page, and a frozen tile there reads as broken. The
-                        loops are 960px, and only tiles inside the frame play.
-                      */}
-                      {(
-                        <video
-                          className="hwall__media hwall__clip"
-                          data-src={wallOf(entry.clip!)}
-                          muted
-                          playsInline
-                          loop
-                          preload="none"
-                          tabIndex={-1}
-                        />
-                      )}
                     </div>
                   ))}
                 </div>

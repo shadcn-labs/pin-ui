@@ -435,12 +435,15 @@ html[data-pin-scroll="smooth"] {
 .cards-v2 .card__foot {
   height: 3.6em; /* ≈ 50 */
   padding: 0 1.15em;
+  /* so a tag can tell how much room it has beside the name */
+  container: cardfoot / inline-size;
 }
 
 .cards-v2 .card__title {
   font-size: 1.45em; /* ≈ 20 */
   line-height: 1;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .cards-v2 .card__new {

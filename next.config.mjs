@@ -31,6 +31,14 @@ const nextConfig = {
   turbopack: { root: projectRoot },
 
   /*
+   * The styles come down inside the page rather than as a dozen files after it.
+   * Every one of those holds up the first paint, which on a phone's connection
+   * was close to a second of blank screen; a page's own styles are a few KB
+   * compressed, so carrying them costs far less than asking for them.
+   */
+  experimental: { inlineCss: true },
+
+  /*
    * The component pages print their own source by reading it off disk. They are
    * all prerendered, so that read happens during the build — but the files are
    * traced in anyway, so the pages keep working if one of them ever stops being

@@ -66,7 +66,9 @@ export default function BlocxGate() {
     router.prefetch("/blocx");
   }, [router]);
 
-  const open = useCallback(() => {
+  const open = useCallback((event: Event) => {
+    /* heard: see enterBlocx */
+    event.preventDefault();
     if (phase !== "idle") return;
     if (reduced) {
       router.push("/blocx");

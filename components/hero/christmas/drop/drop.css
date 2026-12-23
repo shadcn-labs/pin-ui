@@ -1,0 +1,70 @@
+/* The Christmas drop's section on the landing page (DropSection.tsx). */
+
+.drop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* the grid's edges are the hero frame's edges, as the shelf's are */
+  padding: 8.5em var(--hero-inset) 5em;
+}
+
+/* over the heading, so snow can lie on its letters; under the cards, so it only ever passes behind them */
+.drop__snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.drop__snow[data-ready] {
+  opacity: 1;
+}
+
+.drop__heading {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 5.5em;
+}
+
+.drop__title {
+  display: block;
+  width: min(100%, 43em);
+  height: auto;
+  overflow: visible;
+  /* the brand's red on white paper, white on black */
+  fill: var(--hero-red);
+  transition: fill var(--pin-theme-fade) var(--pin-theme-ease);
+}
+
+.drop__letter {
+  /* each stands on its own foot, given in the drawing's own units */
+  transform-box: view-box;
+}
+
+.drop__grid {
+  position: relative;
+  z-index: 2;
+}
+
+.drop__cell {
+  display: flex;
+}
+
+.drop__cell > .shelf__cell {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .drop {
+    padding: 6em 1.25em 3em;
+  }
+
+  .drop__heading {
+    margin-bottom: 3.4em;
+  }
+}

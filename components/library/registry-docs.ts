@@ -48,6 +48,184 @@ export type EntryDocs = {
 export type FullEntry = Entry & EntryDocs;
 
 const DOCS: Record<string, EntryDocs> = {
+  "chat-reactions": {
+    tagline: "A finished chat answer, and everything you can do to it.",
+    blurb:
+      "The answer streams in a word at a time, then its actions land underneath. Copy it, have it read aloud with each word lighting up as it is spoken, like it, say what was wrong with it, or ask for another take.",
+    highlights: ["Words arrive on a wave", "Read-aloud karaoke", "Says what went wrong", "Tooltips that warm up"],
+    usage: `import ChatReactions from "@/components/pinui/ChatReactions";
+
+<ChatReactions theme={theme} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "logo", type: "string", fallback: "\"/library/grok.webp\"", note: "The mark beside the model's name. It is drawn white and inverted on light." },
+    ],
+    files: [
+      { name: "ChatReactions.tsx", lang: "tsx" },
+      { name: "chat-reactions-icons.tsx", lang: "tsx" },
+      { name: "chat-reactions.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The words are staggered along an ease-out curve rather than a metronome, so the first few arrive slowly and the rest close up behind them, and the whole answer lands in about half a second however long it is. The actions wait for the last words to settle before they fade in.",
+        "Read aloud uses the browser's own speech, one sentence at a time, and follows its word boundaries: spoken words stay bright and the rest recede. Liking bursts six short lines at the top of the thumb's nod; disliking opens a small question about why. The first tooltip waits, and once one has been open its neighbours open at once.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
+  "edit-prompt": {
+    tagline: "Change a message you have already sent, in place, and keep every version.",
+    blurb:
+      "The sent bubble opens out into an editor and folds back into a bubble, one object the whole way. Save it and the new wording is sent and answered again. Every wording is kept, and the arrows under the message step between them.",
+    highlights: ["One object, two shapes", "Every version kept", "Enter, Shift Enter, Escape", "Interruptible springs"],
+    usage: `import EditPrompt from "@/components/pinui/EditPrompt";
+
+<EditPrompt fill theme={theme} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "fill", type: "boolean", fallback: "false", note: "Take the container's whole box. Without it the scene is as tall as what is in it." },
+      { name: "initialPrompt", type: "string", fallback: "a question", note: "The message sent shortly after it mounts." },
+      { name: "initialDelay", type: "number", fallback: "280", note: "How long it waits before sending it, in ms." },
+      { name: "run", type: "number", fallback: "0", note: "Change it to start the conversation over." },
+    ],
+    files: [
+      { name: "EditPrompt.tsx", lang: "tsx" },
+      { name: "edit-prompt-thread.ts", lang: "tsx" },
+      { name: "edit-prompt-textarea.tsx", lang: "tsx" },
+      { name: "edit-prompt-tooltip.tsx", lang: "tsx" },
+      { name: "edit-prompt-icons.tsx", lang: "tsx" },
+      { name: "edit-prompt.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The bubble, the editor and the answer below share one spring, so the message grows, the text slides into place and the reply makes room as a single movement you can interrupt half-way. While you edit, the old answer dims: it is about to be replaced.",
+        "Enter saves, Shift and Enter breaks the line, and Escape puts everything back and returns focus to the pencil. The answers are a small stand-in written into edit-prompt-thread.ts: try asking for another language, and swap send for a call to your own model.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
+  "code-stream": {
+    tagline: "An assistant writing code, from the prompt to the last brace.",
+    blurb:
+      "The prompt lands, a card opens under it and thinks, then the code streams in: small bursts that resolve out of a soft blur, coloured as they arrive, with the current line lit. When it is done it says how long it took, and the copy button wakes up.",
+    highlights: ["Bursts, not a typewriter", "Coloured as it streams", "Never shifts the page", "Copy when it is ready"],
+    usage: `import CodeStream from "@/components/pinui/CodeStream";
+
+<CodeStream fill theme={theme} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "fill", type: "boolean", fallback: "false", note: "Take the container's whole box. Without it the scene is as tall as what is in it." },
+      { name: "prompt", type: "string", fallback: "\"Code to print a Christmas tree\"", note: "What is asked for. Mention Python or TypeScript and the answer is written in that." },
+      { name: "run", type: "number", fallback: "0", note: "Change it to have the code written again." },
+    ],
+    files: [
+      { name: "CodeStream.tsx", lang: "tsx" },
+      { name: "code-stream-card.tsx", lang: "tsx" },
+      { name: "code-stream-snippets.ts", lang: "tsx" },
+      { name: "code-stream.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The code is split into tokens first and then into bursts of one to four characters with uneven gaps, because an even drip reads as a typewriter. A line break carries the next line's indentation with it, so the caret jumps straight to where the next word will land.",
+        "The card is measured from the finished code and opens at that height, so nothing under it moves while it fills. Each burst is only an opacity and a blur, and a settled one carries no filter at all. The snippets live in code-stream-snippets.ts, with the small tokenizer that colours them.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
+  "thinking-timeline": {
+    tagline: "An agent's reasoning, shown as it happens.",
+    blurb:
+      "A mark breathes while the seconds count. It searches, the sources it found settle out of their skeletons, and each step takes its place on the rail with the live one shimmering until the last is ticked. Fold it away at any point.",
+    highlights: ["A mark that thinks", "Skeletons that fit", "Folds without replaying", "One line for screen readers"],
+    usage: `import ThinkingTimeline from "@/components/pinui/ThinkingTimeline";
+
+<ThinkingTimeline theme={theme} onDone={showAnswer} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "onDone", type: "() => void", note: "Called once the last step is ticked." },
+      { name: "run", type: "number", fallback: "0", note: "Change it to think it through again." },
+    ],
+    files: [
+      { name: "ThinkingTimeline.tsx", lang: "tsx" },
+      { name: "thinking-timeline-mark.tsx", lang: "tsx" },
+      { name: "thinking-timeline-glyph.tsx", lang: "tsx" },
+      { name: "thinking-timeline-logos.ts", lang: "tsx" },
+      { name: "thinking-timeline-tooltip.tsx", lang: "tsx" },
+      { name: "thinking-timeline.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The mark's three petals morph point for point between a rounded shape and a sharp one, forward and then back, so the loop has no seam; when the thinking stops it settles from wherever it was. Each skeleton is an invisible copy of the chip it becomes, so nothing shifts when the sources resolve.",
+        "The body folds with CSS grid rows and stays mounted, so opening it again never replays the entrances and pressing twice turns it round mid-way. The steps and sources are written into ThinkingTimeline.tsx: swap them for your agent's own events.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
+  "ai-range-control": {
+    tagline: "Which model, and how hard it should think.",
+    blurb:
+      "A slider with one stop for each effort level the chosen model has. The track warms as the effort goes up, and Max is another register entirely: a gradient, a pass of light and a constellation gathering at the thumb. The name above it opens a menu of models.",
+    highlights: ["A stop per level", "Effort reads as heat", "Max has its own light", "Full keyboard support"],
+    usage: `import AIRangeControl from "@/components/pinui/AIRangeControl";
+
+<AIRangeControl theme={theme} onChange={({ model, level }) => save(model.id, level)} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "defaultModelId", type: "string", fallback: "\"claude-opus-5-5\"", note: "The model selected when it mounts, by its id in ai-range-control-models.ts." },
+      { name: "onChange", type: "(value: { model: Model; level: number }) => void", note: "Called with the model and the level's index, on mount and on every change." },
+    ],
+    files: [
+      { name: "AIRangeControl.tsx", lang: "tsx" },
+      { name: "ai-range-control-track.tsx", lang: "tsx" },
+      { name: "ai-range-control-max.tsx", lang: "tsx" },
+      { name: "ai-range-control-menu.tsx", lang: "tsx" },
+      { name: "ai-range-control-logos.tsx", lang: "tsx" },
+      { name: "ai-range-control-models.ts", lang: "tsx" },
+      { name: "ai-range-control.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The thumb is held to the track: grab it anywhere and it follows from where you took it, let go and it settles on the nearest stop without overshooting. Changing the model re-spaces the stops and keeps your level by name where the new model has it, or by its place along the range where it does not.",
+        "The slider takes the arrows, Home and End, and moves at once under the keyboard. The menu takes the same keys, type-ahead by model or maker, Enter to pick and Escape to close. Every model, its levels and the colours they are drawn in are one list in ai-range-control-models.ts.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
+  "image-loader": {
+    tagline: "A picture being generated, from noise to focus.",
+    blurb:
+      "A checkerboard of tiny squares idles under a diagonal sweep while the prompt is read, then takes on colour from the middle outward, coarse shapes first and detail after. At the end the gaps close and the mosaic hands over to the real photograph through a blur that tightens into focus.",
+    highlights: ["Coarse to fine", "Every square on the pixel", "Focuses, never pops", "Pauses with the tab"],
+    usage: `import ImageLoader from "@/components/pinui/ImageLoader";
+
+<ImageLoader src={image.url} alt={image.prompt} theme={theme} />`,
+    props: [
+      { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
+      { name: "src", type: "string", fallback: "\"/library/generated.jpg\"", note: "The finished picture, cropped to 300 by 340. From another origin it needs CORS headers, or it resolves in grey." },
+      { name: "alt", type: "string", fallback: "the sample's", note: "Read out once the picture is in." },
+      { name: "durationMs", type: "number", fallback: "8000", note: "How long the pixels take to resolve once the picture has loaded." },
+      { name: "loop", type: "boolean", fallback: "false", note: "Start again on its own four seconds after it finishes. Off, it rests on the picture." },
+      { name: "run", type: "number", fallback: "0", note: "Change it to have the picture generated again: wire it to a reload button." },
+    ],
+    files: [
+      { name: "ImageLoader.tsx", lang: "tsx" },
+      { name: "image-loader-canvas.tsx", lang: "tsx" },
+      { name: "image-loader.css", lang: "css" },
+    ],
+    info: {
+      paragraphs: [
+        "The picture is averaged into a five-level pyramid on the same grid the squares are drawn on, and the canvas slides from the coarsest level to the finest while each square joins at its own moment, the middle before the edges. The squares are sized in whole device pixels, so every one is identical.",
+        "The ending is four still layers crossfading, two of them blurs baked once into canvases, because animating a real blur over the card dropped frames. The caption names each stage and counts it up; screen readers hear the stages and not the numbers. With reduced motion it resolves in under two seconds without the noise.",
+      ],
+      fromPinterest: false,
+    },
+    origin: { label: "Christmas drop" },
+  },
   "cloth-select": {
     tagline: "A select whose menu falls out of the trigger like a sheet of cloth, and stretches when you pull it.",
     blurb:

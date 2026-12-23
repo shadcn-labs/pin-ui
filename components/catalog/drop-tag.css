@@ -1,0 +1,183 @@
+/* ===========================================================================
+   The Christmas drop's tag: the square "New" label, with a string of lights
+   hung from it (DropTag.tsx).
+
+   Sized in em, so it takes the size of whatever name it follows.
+=========================================================================== */
+
+.droptag {
+  position: relative;
+  display: inline-block;
+  margin-left: 1.1em;
+  padding: 0.32em 0.6em 0.28em;
+  background: var(--droptag-plate, #ffffff);
+  color: var(--droptag-ink, #0f0f0f);
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.62em;
+}
+
+/* pegged to the label's two bottom corners; it swings about that edge */
+.droptag__string {
+  position: absolute;
+  top: calc(100% - 0.12em);
+  left: 0;
+  width: 100%;
+  aspect-ratio: 108 / 20;
+  transform-origin: 50% 0;
+  /* the lights are placed by its width */
+  container-type: inline-size;
+}
+
+.droptag__wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.droptag__wire > path {
+  stroke: var(--droptag-wire, #8b9490);
+  stroke-width: 0.9;
+}
+
+.droptag__bulb rect {
+  fill: #6f7774;
+}
+
+/* the glass, unlit */
+.droptag__bulb--r path {
+  fill: #7d1a20;
+}
+
+.droptag__bulb--g path {
+  fill: #14602c;
+}
+
+.droptag__bulb--b path {
+  fill: #143f8c;
+}
+
+/* a channel's light: a white-hot heart, the colour round it, and the glow on what is near */
+.droptag__light {
+  /* the light's reach, the room round the string for it, and the string's own width */
+  --s: 1.1em;
+  --pad: 1.2em;
+  --w: 100cqw;
+  position: absolute;
+  inset: calc(var(--pad) * -1);
+  background-size: calc(var(--s) * 2) calc(var(--s) * 2);
+  background-repeat: no-repeat;
+  background-image: var(--lit), var(--lit);
+  opacity: 0.18;
+  animation: droptag-channel 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.droptag__light--r {
+  background-position: 
+    calc(var(--pad) + var(--w) * 0.1116 - var(--s)) calc(var(--pad) + var(--w) * 0.1017 - var(--s)),
+    calc(var(--pad) + var(--w) * 0.6116 - var(--s)) calc(var(--pad) + var(--w) * 0.1017 - var(--s));
+  --lit: radial-gradient(circle closest-side, #fff 0 7%, #ff5a4d 17%, rgb(255 45 45 / 0.6) 30%, rgb(255 45 45 / 0.2) 58%, transparent);
+}
+
+.droptag__light--g {
+  background-position: 
+    calc(var(--pad) + var(--w) * 0.2500 - var(--s)) calc(var(--pad) + var(--w) * 0.1250 - var(--s)),
+    calc(var(--pad) + var(--w) * 0.7500 - var(--s)) calc(var(--pad) + var(--w) * 0.1250 - var(--s));
+  --lit: radial-gradient(circle closest-side, #fff 0 7%, #4dff7c 17%, rgb(38 235 90 / 0.55) 30%, rgb(38 235 90 / 0.18) 58%, transparent);
+  animation-delay: -2.4s;
+}
+
+.droptag__light--b {
+  background-position: 
+    calc(var(--pad) + var(--w) * 0.3884 - var(--s)) calc(var(--pad) + var(--w) * 0.1017 - var(--s)),
+    calc(var(--pad) + var(--w) * 0.8884 - var(--s)) calc(var(--pad) + var(--w) * 0.1017 - var(--s));
+  --lit: radial-gradient(circle closest-side, #fff 0 7%, #5b9dff 17%, rgb(40 120 255 / 0.65) 30%, rgb(40 120 255 / 0.24) 58%, transparent);
+  animation-delay: -1.2s;
+}
+
+.droptag[data-rest] .droptag__light {
+  animation-play-state: paused;
+}
+
+/* one channel is always up: a third of the turn each, with the fades crossing */
+@keyframes droptag-channel {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  12%,
+  33% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.18;
+  }
+}
+
+/* in a bar too narrow for the name and the whole label, the label is one word and hangs one swag, three lights */
+@container cardfoot (max-width: 330px) {
+  .droptag__season {
+    display: none;
+  }
+
+  .droptag__string {
+    width: 200%;
+    clip-path: inset(-2em 50% -2em -2em);
+    transform-origin: 25% 0;
+  }
+}
+
+@media (hover: hover) {
+  .card:hover .droptag__light {
+    animation-duration: 0.9s;
+  }
+
+  .card:hover .droptag__light--g {
+    animation-delay: -0.6s;
+  }
+
+  .card:hover .droptag__light--b {
+    animation-delay: -0.3s;
+  }
+
+  .card:hover .droptag__string {
+    animation: droptag-swing 1.5s ease-in-out;
+  }
+}
+
+/* caught by the pointer: it swings, and settles */
+@keyframes droptag-swing {
+  14% {
+    transform: skewX(17deg) scaleY(1.06);
+  }
+  32% {
+    transform: skewX(-12deg);
+  }
+  50% {
+    transform: skewX(8deg) scaleY(1.03);
+  }
+  68% {
+    transform: skewX(-4deg);
+  }
+  84% {
+    transform: skewX(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .droptag__light {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .card:hover .droptag__string {
+    animation: none;
+  }
+}

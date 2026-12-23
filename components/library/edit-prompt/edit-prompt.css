@@ -1,0 +1,434 @@
+/* ===========================================================================
+   Edit Prompt.
+
+   The scene centres one exchange. .pedit__bubble is the object that opens
+   into the editor and folds back; Motion carries its size between the two.
+=========================================================================== */
+
+.pedit {
+  --pedit-bg: #d5dfed;
+  --pedit-fg: #0a0a0a;
+  --pedit-card: #ffffff;
+  --pedit-primary: #0a0a0a;
+  --pedit-on-primary: #ffffff;
+  --pedit-quiet: #505766;
+  --pedit-accent: #eceff4;
+  --pedit-border: #e1e5ec;
+  --pedit-ring: #8b93a3;
+  --pedit-bubble-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 10px 24px -16px rgb(16 24 40 / 0.2);
+  --pedit-card-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.18);
+
+  color: var(--pedit-fg);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pedit[data-theme="dark"] {
+  --pedit-bg: #0b0c0f;
+  --pedit-fg: #f5f6f8;
+  --pedit-card: #15171b;
+  --pedit-primary: #f5f6f8;
+  --pedit-on-primary: #0b0c0f;
+  --pedit-quiet: #9ba1ad;
+  --pedit-accent: #24272d;
+  --pedit-border: #282b32;
+  --pedit-ring: #747b89;
+  --pedit-bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+  --pedit-card-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+/* a clean slate at zero specificity, so nothing below has to fight it */
+:where(.pedit, .pedit *, .pedit *::before, .pedit *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--pedit-border);
+}
+
+:where(.pedit) :where(button, textarea) {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.pedit) :where(svg, img, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.pedit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 24px 16px;
+  background: var(--pedit-bg);
+}
+
+.pedit[data-fill] {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.pedit__thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  min-height: 200px;
+  font-size: 14px;
+  line-height: calc(20 / 14);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+
+.pedit__message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* ── the bubble, shut and open ─────────────────────────────────────────── */
+/* 42px tall on one line: 20px of text, 2 × 10px of padding, 2 × 1px of border */
+.pedit__bubble {
+  max-width: min(80%, 440px);
+  padding: 10px 18px;
+  border-width: 1px;
+  background: var(--pedit-card);
+  box-shadow: var(--pedit-bubble-shadow);
+}
+
+.pedit__bubble--open {
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 16px 12px;
+  border-width: 1px;
+  border-color: var(--pedit-border);
+  background: var(--pedit-card);
+  box-shadow: var(--pedit-card-shadow);
+}
+
+.pedit__prompt {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pedit__field {
+  display: block;
+  width: 100%;
+  max-height: 264px;
+  overflow-y: auto;
+  outline: none;
+  caret-color: var(--pedit-fg);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  resize: none;
+  scrollbar-width: none;
+}
+
+.pedit__editRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.pedit__buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pedit__button {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--pedit-quiet);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.pedit__button--primary {
+  background: var(--pedit-primary);
+  color: var(--pedit-on-primary);
+}
+
+/* ── the actions under it ──────────────────────────────────────────────── */
+.pedit__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 28px;
+}
+
+/* Motion fades the icons; once they are gone, they leave the tab order too */
+.pedit__actions[data-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 150ms;
+}
+
+.pedit__action {
+  display: flex;
+}
+
+.pedit__history {
+  display: flex;
+  align-items: center;
+  margin-right: 2px;
+}
+
+.pedit__count {
+  min-width: 32px;
+  color: var(--pedit-quiet);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+}
+
+.pedit__slash {
+  margin: 0 2px;
+  color: color-mix(in oklab, var(--pedit-quiet) 70%, transparent);
+}
+
+.pedit__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  color: var(--pedit-quiet);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms ease;
+}
+
+/* a finger gets more than the eye sees */
+@media (pointer: coarse) {
+  .pedit__icon::after {
+    position: absolute;
+    inset: -5px;
+    content: "";
+  }
+}
+
+.pedit__icon--small {
+  width: 24px;
+}
+
+.pedit__glyph {
+  display: grid;
+  place-items: center;
+}
+
+.pedit :is(.pedit__icon, .pedit__button):disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pedit :is(.pedit__icon, .pedit__button):focus-visible {
+  outline: 2px solid var(--pedit-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .pedit__icon:enabled:hover,
+  .pedit__button:enabled:hover {
+    background: var(--pedit-accent);
+    color: var(--pedit-fg);
+  }
+
+  .pedit__button--primary:enabled:hover {
+    background: color-mix(in oklab, var(--pedit-primary) 90%, transparent);
+    color: var(--pedit-on-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pedit__icon:enabled:active {
+    scale: 0.95;
+  }
+
+  .pedit__button:enabled:active {
+    scale: 0.97;
+  }
+}
+
+/* ── the answer ────────────────────────────────────────────────────────── */
+.pedit__answer {
+  min-height: 24px;
+  padding: 0 4px;
+  color: color-mix(in oklab, var(--pedit-fg) 88%, transparent);
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.pedit__word {
+  animation: pedit-word 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.pedit__thinking {
+  display: inline-block;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--pedit-quiet) 70%, transparent) 40%, var(--pedit-fg) 50%, color-mix(in oklab, var(--pedit-quiet) 70%, transparent) 60%) 0 0 / 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation:
+    pedit-fade 240ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both,
+    pedit-shimmer 1.5s linear infinite;
+}
+
+/* the bubble becomes a field under the same words: a short blur-in covers the change */
+.pedit__morphIn {
+  animation: pedit-morph 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* between versions: a quick blur-crossfade instead of streaming it again */
+.pedit__swapIn {
+  animation: pedit-word 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* ── the tooltips ──────────────────────────────────────────────────────── */
+.pedit__tipAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.pedit__tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--pedit-primary);
+  color: var(--pedit-on-primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+  scale: 0.97;
+  transform-origin: bottom;
+  pointer-events: none;
+  transition:
+    opacity 125ms ease-out,
+    scale 125ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pedit__tip[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.pedit__tip[data-instant] {
+  transition-duration: 0s;
+}
+
+.pedit__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pedit-morph {
+  from {
+    opacity: 0.4;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes pedit-word {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes pedit-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pedit-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* under 16px, a phone zooms the page to the field you tap */
+@media (pointer: coarse) {
+  .pedit__field {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pedit__bubble:not(.pedit__bubble--open) {
+    max-width: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedit__word,
+  .pedit__swapIn {
+    animation: pedit-fade 200ms ease both;
+  }
+
+  .pedit__morphIn {
+    animation: none;
+  }
+
+  .pedit__thinking {
+    background: none;
+    color: color-mix(in oklab, var(--pedit-quiet) 70%, transparent);
+    animation: pedit-fade 200ms ease both;
+  }
+}

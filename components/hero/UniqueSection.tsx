@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ComponentCard from "@/components/catalog/ComponentCard";
 import ViewAllCard from "./ViewAllCard";
-import { LANDING_SHOWN, LIBRARY } from "../library/registry";
+import { CHRISTMAS } from "@/lib/season";
+import { LANDING, LANDING_SHOWN, LIBRARY } from "../library/registry";
 import { BLOCKS, BLOCK_THUMB_SIZES, blockThumbSrcSet, type Block } from "@/lib/blocks";
 
 /**
@@ -151,7 +152,7 @@ export default function UniqueSection() {
         }}
       >
         {Array.from({ length: SHOWN + 1 }, (_, i) => {
-          const entry = LIBRARY[i];
+          const entry = LANDING[i];
           const block = SHELF_BLOCKS[i];
           const last = i === SHOWN;
           return (
@@ -165,7 +166,7 @@ export default function UniqueSection() {
                   {last || !entry ? (
                     <ViewAllCard as="div" index={i} total={LIBRARY.length} arrowAtRest />
                   ) : (
-                    <ComponentCard as="div" entry={entry} index={i} priority={i < 3} hidden={side !== "components"} />
+                    <ComponentCard as="div" entry={entry} index={i} priority={!CHRISTMAS && i < 3} hidden={side !== "components"} />
                   )}
                 </div>
                 <div className="shelf__face shelf__face--back" inert={side !== "blocx"}>

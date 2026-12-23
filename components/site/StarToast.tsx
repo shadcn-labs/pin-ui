@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import PinMark from "./PinMark";
+import { TOAST_PAGES } from "./star-toast-pages";
 import { LINKS } from "@/lib/links";
 import { formatStars, useGitHubStars } from "@/lib/useGitHubStars";
 import "./star-toast.css";
@@ -36,8 +37,6 @@ import "./star-toast.css";
 /* long enough for the page to arrive first, short enough to be there on every look */
 const DELAY_MS = 2200;
 
-const PAGES = new Set(["/components", "/blocx", "/testimonials", "/faq"]);
-
 /* in from the side with a slight spring, out the same way */
 const slideIn: Transition = { type: "spring", visualDuration: 0.5, bounce: 0.2 };
 const slideOut: Transition = { duration: 0.22, ease: [0.4, 0, 1, 1] };
@@ -57,7 +56,7 @@ const slide: Variants = {
   }),
 };
 
-const allowed = (path: string) => PAGES.has(path);
+const allowed = (path: string) => TOAST_PAGES.has(path);
 
 /*
  * The confirmation replaces the form and its focused Subscribe button, so it

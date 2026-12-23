@@ -1,0 +1,467 @@
+/* ===========================================================================
+   Code Stream.
+
+   A prompt and the card that answers it. The card opens at its finished
+   height, so nothing under it moves while the code arrives.
+=========================================================================== */
+
+.pcode {
+  --pcode-bg: #d5dfed;
+  --pcode-fg: #0a0a0a;
+  --pcode-card: #ffffff;
+  --pcode-muted: #f1f3f7;
+  --pcode-quiet: #505766;
+  --pcode-accent: #eceff4;
+  --pcode-border: #e1e5ec;
+  --pcode-ring: #8b93a3;
+  --pcode-glow: rgb(255 255 255 / 0.7);
+  --pcode-prompt-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 10px 24px -16px rgb(16 24 40 / 0.2);
+  --pcode-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 12px 32px -12px rgb(0 0 0 / 0.12);
+  --pcode-caret-glow: rgb(0 0 0 / 0.12);
+  --pcode-copied: #059669;
+  --pcode-com: #9ca3af;
+  --pcode-fn: #a16207;
+  --pcode-kw: #7c3aed;
+  --pcode-num: #c2410c;
+  --pcode-pre: #e60024;
+  --pcode-punc: #737373;
+  --pcode-str: #15803d;
+  --pcode-type: #2563eb;
+
+  color: var(--pcode-fg);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pcode[data-theme="dark"] {
+  --pcode-bg: #0b0c0f;
+  --pcode-fg: #f5f6f8;
+  --pcode-card: #15171b;
+  --pcode-muted: #1f2127;
+  --pcode-quiet: #9ba1ad;
+  --pcode-accent: #24272d;
+  --pcode-border: #282b32;
+  --pcode-ring: #747b89;
+  --pcode-glow: rgb(255 255 255 / 0.035);
+  --pcode-prompt-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+  --pcode-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --pcode-caret-glow: rgb(255 255 255 / 0.35);
+  --pcode-copied: #34d399;
+  --pcode-com: #5f6670;
+  --pcode-fn: #f2e2a6;
+  --pcode-kw: #c7a6ff;
+  --pcode-num: #f0b97a;
+  --pcode-pre: #ff8c99;
+  --pcode-punc: #8c8c8c;
+  --pcode-str: #a8d8a0;
+  --pcode-type: #7fb4ff;
+}
+
+/* a clean slate at zero specificity, so nothing below has to fight it */
+:where(.pcode, .pcode *, .pcode *::before, .pcode *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--pcode-border);
+}
+
+:where(.pcode) :where(button, textarea) {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.pcode) :where(svg, img, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.pcode {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 16px;
+  background: radial-gradient(60% 40% at 50% 0%, var(--pcode-glow), transparent 70%) var(--pcode-bg);
+}
+
+.pcode[data-fill] {
+  height: 100%;
+  container: pcode / size;
+  overflow-y: auto;
+}
+
+.pcode__column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  min-height: 100%;
+  /* --pcode-inset-bottom: room for anything that floats over the scene's foot */
+  padding: 48px 0 calc(48px + var(--pcode-inset-bottom, 0px));
+}
+
+.pcode__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pcode__turn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pcode__ask {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pcode__prompt {
+  display: flex;
+  align-items: center;
+  max-width: 80%;
+  padding: 10px 18px;
+  border-width: 1px;
+  border-radius: 20px;
+  background: var(--pcode-card);
+  box-shadow: var(--pcode-prompt-shadow);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+
+/* ── the card ──────────────────────────────────────────────────────────── */
+.pcode__card {
+  overflow: hidden;
+  border-width: 1px;
+  border-radius: 18px;
+  background: var(--pcode-card);
+  box-shadow: var(--pcode-card-shadow);
+}
+
+.pcode__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-bottom-width: 1px;
+}
+
+.pcode__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--pcode-quiet);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+}
+
+.pcode__lang {
+  color: var(--pcode-fg);
+  font-weight: 500;
+}
+
+.pcode__sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--pcode-quiet) 70%, transparent);
+}
+
+.pcode__phase {
+  position: relative;
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pcode__word {
+  display: inline-block;
+}
+
+.pcode__word--live {
+  background: linear-gradient(90deg, var(--pcode-quiet) 0 35%, var(--pcode-fg) 50%, var(--pcode-quiet) 65% 100%) 0 0 / 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: pcode-shimmer 1.6s linear infinite;
+}
+
+.pcode__copy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--pcode-quiet);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 250ms ease,
+    scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pcode__copy:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pcode__copy:enabled:active {
+  scale: 0.92;
+}
+
+.pcode__glyph {
+  display: grid;
+  place-items: center;
+}
+
+/* ── the code ──────────────────────────────────────────────────────────── */
+.pcode__body {
+  position: relative;
+  display: flex;
+  font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  font-variant-ligatures: none;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+
+/* follows the caret down, by transform alone */
+.pcode__rail {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22px;
+  background: linear-gradient(to right in oklab, color-mix(in oklab, var(--pcode-fg) 4%, transparent), transparent 85%);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--pcode-fg) 20%, transparent);
+  pointer-events: none;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 300ms ease;
+}
+
+.pcode__skeleton {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  left: 50px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.pcode__bone {
+  display: block;
+  height: 8px;
+  margin: 7px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pcode-muted) 0 30%, var(--pcode-border) 50%, var(--pcode-muted) 70% 100%) 0 0 / 250% 100%;
+  animation: pcode-shimmer 1.6s linear infinite;
+}
+
+.pcode__lines {
+  flex: none;
+  width: 46px;
+  padding: 18px 0;
+  color: color-mix(in oklab, var(--pcode-quiet) 70%, transparent);
+  list-style: none;
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pcode__line {
+  height: 22px;
+  padding-right: 14px;
+  font-variant-numeric: tabular-nums;
+  transition: color 160ms ease;
+  animation: pcode-fade 240ms ease both;
+}
+
+.pcode__line[data-active] {
+  color: var(--pcode-quiet);
+}
+
+.pcode__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-color: var(--pcode-border) transparent;
+  scrollbar-width: thin;
+}
+
+.pcode__pre {
+  padding: 18px 20px 18px 4px;
+  font: inherit;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.pcode__pre code {
+  font: inherit;
+}
+
+/* `backwards`, not `both`: a settled burst carries no filter, so descenders are never clipped */
+.pcode__chunk {
+  animation: pcode-chunk 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.pcode__caret {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 1px;
+  border-radius: 1.5px;
+  background: var(--pcode-fg);
+  box-shadow: 0 0 10px var(--pcode-caret-glow);
+  opacity: 0.85;
+  vertical-align: -2px;
+}
+
+.pcode__token--com {
+  color: var(--pcode-com);
+  font-style: italic;
+}
+
+.pcode__token--fn {
+  color: var(--pcode-fn);
+}
+
+.pcode__token--kw {
+  color: var(--pcode-kw);
+}
+
+.pcode__token--num {
+  color: var(--pcode-num);
+}
+
+.pcode__token--pre {
+  color: var(--pcode-pre);
+}
+
+.pcode__token--punc {
+  color: var(--pcode-punc);
+}
+
+.pcode__token--str {
+  color: var(--pcode-str);
+}
+
+.pcode__token--type {
+  color: var(--pcode-type);
+}
+
+.pcode .pcode__copy:focus-visible {
+  outline: 2px solid var(--pcode-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .pcode__copy:enabled:hover {
+    background: var(--pcode-accent);
+    color: var(--pcode-fg);
+  }
+}
+
+.pcode .pcode__copy[data-copied] {
+  color: var(--pcode-copied);
+}
+
+@keyframes pcode-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes pcode-chunk {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes pcode-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .pcode__column {
+    padding-top: 40px;
+  }
+
+  .pcode__body {
+    font-size: 12.5px;
+  }
+
+  .pcode__skeleton {
+    left: 40px;
+  }
+
+  .pcode__lines {
+    width: 36px;
+  }
+
+  .pcode__line {
+    padding-right: 10px;
+  }
+}
+
+/* a short scene scales the thread down until the whole of it fits */
+@container pcode (max-height: 620px) {
+  .pcode__column {
+    padding-top: 28px;
+  }
+
+  .pcode__thread {
+    zoom: 0.86;
+  }
+}
+
+@container pcode (max-height: 530px) {
+  .pcode__thread {
+    zoom: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcode__word--live {
+    background: none;
+    color: var(--pcode-quiet);
+    animation: none;
+  }
+
+  .pcode__bone {
+    animation: none;
+  }
+
+  .pcode__rail {
+    transition: opacity 200ms ease;
+  }
+
+  .pcode__chunk {
+    animation: pcode-fade 120ms ease backwards;
+  }
+}

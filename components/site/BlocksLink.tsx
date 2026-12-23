@@ -6,9 +6,14 @@ import type { MouseEvent, ReactNode } from "react";
 /** The event the gate in the root layout listens for. */
 export const BLOCX_ENTER = "pinui:enter-blocx";
 
-/** Ask the gate to play the way in to Blocx and take the visitor there. */
+/**
+ * Ask the gate to play the way in to Blocx and take the visitor there. It
+ * answers by cancelling the event; in the first moments of a page, before it
+ * has arrived (Latecomers.tsx), the visitor is simply taken there.
+ */
 export function enterBlocx() {
-  window.dispatchEvent(new Event(BLOCX_ENTER));
+  const unanswered = window.dispatchEvent(new Event(BLOCX_ENTER, { cancelable: true }));
+  if (unanswered) window.location.assign("/blocx");
 }
 
 /**

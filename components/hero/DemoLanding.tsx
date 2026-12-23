@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import HeroSection from "./HeroSection";
-import SiteRail from "./SiteRail";
-import UniqueSection from "./UniqueSection";
 import LazyHydrate from "./LazyHydrate";
 import SponsorSection from "@/sponsor/landing/SponsorSection";
 import { SPONSOR_ENABLED } from "@/sponsor/config";
+import { useQuiet } from "@/lib/quiet";
+import { CHRISTMAS } from "@/lib/season";
 
 /*
  * What sits below the first screen is its own chunk. It is still rendered on
@@ -16,9 +16,12 @@ import { SPONSOR_ENABLED } from "@/sponsor/config";
  * On a phone that is the difference between the page answering at once and
  * a few hundred milliseconds of nothing.
  */
+const DropSection = dynamic(() => import("./christmas/drop/DropSection"));
+const UniqueSection = dynamic(() => import("./UniqueSection"));
 const Testimonials = dynamic(() => import("./Testimonials"));
 const SiteFooter = dynamic(() => import("./SiteFooter"));
-/* these two render nothing until the page is up, so they need no server render at all */
+/* none of these has anything to show at first: their code is fetched once the page is on screen and quiet */
+const SiteRail = dynamic(() => import("./SiteRail"), { ssr: false });
 const LenisScroll = dynamic(() => import("./LenisScroll"), { ssr: false });
 const SupportCard = dynamic(() => import("./SupportCard"), { ssr: false });
 
@@ -30,10 +33,19 @@ const SupportCard = dynamic(() => import("./SupportCard"), { ssr: false });
  * hero is the reference the rest is measured against.
  */
 export default function DemoLanding() {
+  const quiet = useQuiet();
   return (
     <div className="site landing cards-v2">
       <HeroSection />
-      <UniqueSection />
+      {CHRISTMAS && <DropSection />}
+      {/* with the drop above it the shelf is a long way down, so it too waits until someone is on their way */}
+      {CHRISTMAS ? (
+        <LazyHydrate>
+          <UniqueSection />
+        </LazyHydrate>
+      ) : (
+        <UniqueSection />
+      )}
       {/* far below the first screen: server-rendered as ever, hydrated as they come near */}
       <LazyHydrate>
         <Testimonials />
@@ -52,8 +64,8 @@ export default function DemoLanding() {
       <LazyHydrate>
         <SiteFooter />
       </LazyHydrate>
-      <SiteRail />
-      <LenisScroll />
+      {quiet && <SiteRail />}
+      {quiet && <LenisScroll />}
       {/*
         The GitHub star note, only while sponsoring is parked
         (sponsor/config.ts). With sponsoring on, the landing asks for nothing

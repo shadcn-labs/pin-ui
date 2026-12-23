@@ -1,8 +1,8 @@
 "use client";
 
 import type React from "react";
-import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, type HTMLMotionProps } from "motion/react";
 import { LINKS } from "@/lib/links";
 import { formatStars, useGitHubStars } from "@/lib/useGitHubStars";
 import "./github-stars.css";
@@ -22,7 +22,6 @@ import "./github-stars.css";
  * nothing while nobody is pointing at it.
  */
 export default function GitHubStars(props: HTMLMotionProps<"a">) {
-  const reduced = useReducedMotion();
   const stars = useGitHubStars();
   const [open, setOpen] = useState(false);
 
@@ -30,13 +29,16 @@ export default function GitHubStars(props: HTMLMotionProps<"a">) {
   const faceRef = useRef<HTMLSpanElement>(null);
   const [openWidth, setOpenWidth] = useState<number | null>(null);
 
-  /* the open width is the count's own width, and never narrower than the square */
-  useLayoutEffect(() => {
+  /*
+   * The open width is the count's own width, and never narrower than the square.
+   * Left to the observer, which reports once the page has been laid out anyway:
+   * reading it here would lay the whole page out on the spot, as it wakes up.
+   */
+  useEffect(() => {
     const box = boxRef.current;
     const face = faceRef.current;
     if (!box || !face) return;
     const measure = () => setOpenWidth(Math.max(box.offsetHeight, Math.ceil(face.scrollWidth)));
-    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(face);
     observer.observe(box);
@@ -59,7 +61,6 @@ export default function GitHubStars(props: HTMLMotionProps<"a">) {
       aria-label={label}
       title={label}
       data-open={open}
-      data-reduced={reduced ? "true" : undefined}
       style={{ "--ghs-open": openWidth ? `${openWidth}px` : undefined } as React.CSSProperties}
       onPointerEnter={(event) => {
         /* a touch "enter" fires on tap, and there the tap is the whole interaction */

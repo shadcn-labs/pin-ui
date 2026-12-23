@@ -433,3 +433,22 @@
     transition: none;
   }
 }
+
+/* the opening lines rise in from the stylesheet: they are there with the first paint, before any script has run */
+@media (prefers-reduced-motion: no-preference) {
+  .lib__rise {
+    animation: lib-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .lib__title.lib__rise {
+    animation-delay: 0.05s;
+  }
+  .lib__lead.lib__rise {
+    animation-delay: 0.1s;
+  }
+}
+@keyframes lib-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

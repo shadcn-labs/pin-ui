@@ -1,0 +1,444 @@
+/* ===========================================================================
+   AI Range Control.
+
+   A 312px card with a menu that falls from its trigger. The effort colours
+   come from ai-range-control-models.ts; --tone carries the current one here.
+=========================================================================== */
+
+.prange {
+  --prange-fg: #0a0a0a;
+  --prange-card: #ffffff;
+  --prange-popover: #ffffff;
+  --prange-quiet: #505766;
+  --prange-border: #e1e5ec;
+  --prange-input: #d0d6e0;
+  /* on paper the effort colour is darkened until it reads */
+  --prange-tone-mix: 55%;
+  --prange-max-word: linear-gradient(90deg, #e60024, #d6501a);
+  --prange-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 18px 36px -20px rgb(16 24 40 / 0.22);
+  --prange-menu-shadow: 0 16px 36px -8px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);
+
+  color: var(--prange-fg);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.prange[data-theme="dark"] {
+  --prange-fg: #f5f6f8;
+  --prange-card: #15171b;
+  --prange-popover: #1a1c21;
+  --prange-quiet: #9ba1ad;
+  --prange-border: #282b32;
+  --prange-input: #343841;
+  --prange-tone-mix: 100%;
+  --prange-max-word: linear-gradient(90deg, #ff5a6e, #ffa070);
+  --prange-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 18px 36px -18px rgb(0 0 0 / 0.7);
+  --prange-menu-shadow: 0 16px 36px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+/* a clean slate at zero specificity, so nothing below has to fight it */
+:where(.prange, .prange *, .prange *::before, .prange *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--prange-border);
+}
+
+:where(.prange) :where(button, textarea) {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.prange) :where(svg, img, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.prange {
+  position: relative;
+  width: 312px;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prange__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 15px 17px;
+  overflow: clip;
+  border-width: 1px;
+  border-radius: 18px;
+  background: var(--prange-card);
+  box-shadow: var(--prange-shadow);
+}
+
+/* ── the trigger ───────────────────────────────────────────────────────── */
+.prange__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  max-width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 0 6px 0 8px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 150ms ease,
+    scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.prange__trigger[data-open] {
+  background: color-mix(in oklab, var(--prange-fg) 6%, transparent);
+}
+
+.prange__trigger:active {
+  scale: 0.97;
+}
+
+.prange__trigger:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--prange-fg) 55%, transparent);
+  outline-offset: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prange__trigger:hover {
+    background: color-mix(in oklab, var(--prange-fg) 6%, transparent);
+  }
+}
+
+.prange__mark {
+  position: relative;
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+}
+
+.prange__provider {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.prange__provider > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prange__logo {
+  width: 16px;
+  height: 16px;
+}
+
+.prange__swap {
+  position: relative;
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.prange__swap > * {
+  display: inline-block;
+}
+
+.prange__model {
+  margin-right: 5px;
+  color: color-mix(in oklab, var(--prange-fg) 60%, transparent);
+}
+
+.prange__level {
+  color: color-mix(in srgb, var(--tone) var(--prange-tone-mix), #000);
+  font-weight: 500;
+  transition: color 220ms ease;
+}
+
+.prange__maxWord {
+  background: var(--prange-max-word);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.prange__chevron {
+  flex: none;
+  margin-left: 2px;
+  transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.prange__trigger[data-open] .prange__chevron {
+  rotate: 180deg;
+}
+
+/* ── the track ─────────────────────────────────────────────────────────── */
+.prange__track {
+  position: relative;
+  flex: none;
+  width: 280px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--prange-input);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.prange__track[data-disabled] {
+  cursor: default;
+}
+
+.prange__fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.prange__tone,
+.prange__max {
+  position: absolute;
+  inset: 0;
+}
+
+.prange__tone--max {
+  background-image:
+    radial-gradient(90px 44px at 244px 50%, rgb(255 214 170 / 0.4), transparent 70%),
+    linear-gradient(90deg, #6b0a3a 0%, #c4002c 42%, #f0243c 74%, #ff8a4a 100%);
+}
+
+.prange__light {
+  position: absolute;
+  inset-block: 0;
+  width: 72px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+}
+
+.prange__sparks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.prange__stop {
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--prange-fg) 22%, transparent);
+  pointer-events: none;
+  transition: background-color 150ms ease;
+}
+
+.prange__stop[data-on] {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.prange__thumb {
+  position: absolute;
+  top: -4.38px;
+  left: -20px;
+  width: 40px;
+  height: 40.76px;
+  outline: none;
+  cursor: grab;
+}
+
+.prange__track:active .prange__thumb {
+  cursor: grabbing;
+}
+
+.prange__press,
+.prange__grip,
+.prange__flower {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.prange__grip {
+  border-radius: 50%;
+  transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.prange__thumb:focus-visible .prange__grip {
+  outline: 2px solid color-mix(in oklab, var(--prange-fg) 55%, transparent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prange__track:hover .prange__grip {
+    scale: 1.06;
+  }
+}
+
+.prange__flower {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+
+/* ── the menu ──────────────────────────────────────────────────────────── */
+.prange__menu {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  padding: 6px;
+  border-width: 1px;
+  border-color: color-mix(in oklab, var(--prange-fg) 10%, transparent);
+  border-radius: 16px;
+  background: var(--prange-popover);
+  box-shadow: var(--prange-menu-shadow);
+  transform-origin: 16px 0;
+}
+
+.prange__list {
+  max-height: 300px;
+  padding-bottom: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* the selected model opens clear of the fade at the foot */
+  scroll-padding: 28px 0 32px;
+  outline: none;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+
+.prange__group:not(:first-child) {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top-width: 1px;
+  border-color: color-mix(in oklab, var(--prange-fg) 6%, transparent);
+}
+
+.prange__groupName {
+  padding: 7px 10px 5px;
+  color: var(--prange-quiet);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.prange__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: color-mix(in oklab, var(--prange-fg) 72%, transparent);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.prange__option[data-active] {
+  background: color-mix(in oklab, var(--prange-fg) 5%, transparent);
+  color: var(--prange-fg);
+}
+
+.prange__option[aria-selected="true"] {
+  background: color-mix(in oklab, var(--prange-fg) 8.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--prange-fg) 8%, transparent);
+  color: var(--prange-fg);
+  font-weight: 500;
+}
+
+.prange__option[aria-selected="true"][data-active] {
+  background: color-mix(in oklab, var(--prange-fg) 11%, transparent);
+}
+
+.prange__badge {
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--prange-fg) 6%, transparent);
+  color: color-mix(in oklab, var(--prange-fg) 78%, transparent);
+}
+
+.prange__option[aria-selected="true"] .prange__badge {
+  background: color-mix(in oklab, var(--prange-fg) 12%, transparent);
+  color: var(--prange-fg);
+}
+
+.prange__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prange__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.prange__barTick {
+  display: block;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--prange-fg) 24%, transparent);
+}
+
+.prange__option[data-active] .prange__barTick {
+  background: color-mix(in oklab, var(--prange-fg) 40%, transparent);
+}
+
+.prange__option .prange__barTick[data-on] {
+  background: var(--tone);
+}
+
+.prange__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-radius: 50%;
+}
+
+.prange__option[aria-selected="true"] .prange__dot {
+  background: var(--prange-fg);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--prange-fg) 12%, transparent),
+    0 0 8px color-mix(in srgb, var(--prange-fg) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prange__trigger,
+  .prange__chevron,
+  .prange__grip {
+    transition: none;
+  }
+}

@@ -1,0 +1,589 @@
+/* ===========================================================================
+   Thinking Timeline.
+
+   One card. Everything in it hangs off one rail, 11.5px in. The tooltip is drawn in <body>,
+   so it carries the same tokens on its own root.
+=========================================================================== */
+
+.pthink,
+.pthink__tip {
+  --pthink-fg: #0a0a0a;
+  --pthink-card: #ffffff;
+  --pthink-primary: #0a0a0a;
+  --pthink-on-primary: #ffffff;
+  --pthink-muted: #f1f3f7;
+  --pthink-quiet: #505766;
+  --pthink-accent: #eceff4;
+  --pthink-border: #e1e5ec;
+  --pthink-input: #d0d6e0;
+  --pthink-brand: #e60024;
+  --pthink-sheen: rgb(255 255 255 / 0.9);
+  --pthink-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 24px 48px -28px rgb(16 24 40 / 0.24);
+
+  color: var(--pthink-fg);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pthink[data-theme="dark"],
+.pthink__tip[data-theme="dark"] {
+  --pthink-fg: #f5f6f8;
+  --pthink-card: #15171b;
+  --pthink-primary: #f5f6f8;
+  --pthink-on-primary: #0b0c0f;
+  --pthink-muted: #1f2127;
+  --pthink-quiet: #9ba1ad;
+  --pthink-accent: #24272d;
+  --pthink-border: #282b32;
+  --pthink-input: #343841;
+  --pthink-brand: #ff3350;
+  --pthink-sheen: rgb(255 255 255 / 0.1);
+  --pthink-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+}
+
+/* a clean slate at zero specificity, so nothing below has to fight it */
+:where(.pthink, .pthink *, .pthink *::before, .pthink *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--pthink-border);
+}
+
+:where(.pthink) :where(button, textarea) {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.pthink) :where(svg, img, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.pthink {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  overflow: clip;
+  border-width: 1px;
+  border-radius: 18px;
+  background: var(--pthink-card);
+  box-shadow: var(--pthink-shadow);
+}
+
+.pthink__inner {
+  padding: 16px 20px 18px 16px;
+}
+
+.pthink__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.pthink__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the header ────────────────────────────────────────────────────────── */
+.pthink__header {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px;
+  height: 32px;
+  padding-right: 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pthink__header:active {
+  scale: 0.98;
+}
+
+.pthink__mark {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.pthink__core {
+  fill: var(--pthink-card);
+}
+
+.pthink__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+}
+
+.pthink__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.pthink__title--done {
+  font-weight: 500;
+}
+
+.pthink__seconds {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+/* each second rolls up from below; the last one leaves by the top */
+.pthink__ticker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  overflow: hidden;
+}
+
+.pthink__tick {
+  display: inline-block;
+}
+
+.pthink__chevron {
+  margin-left: 4px;
+  color: color-mix(in oklab, var(--pthink-quiet) 70%, transparent);
+  transition:
+    rotate 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 150ms ease;
+}
+
+.pthink__header[aria-expanded="false"] .pthink__chevron {
+  rotate: -90deg;
+}
+
+@media (hover: hover) {
+  .pthink__header:hover .pthink__chevron {
+    color: var(--pthink-quiet);
+  }
+}
+
+/* ── the body: a grid-rows accordion ───────────────────────────────────── */
+.pthink__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 140ms ease;
+}
+
+.pthink__body[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-duration: 280ms, 220ms;
+}
+
+.pthink__bodyClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pthink__rows {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 2px 4px;
+}
+
+.pthink__search {
+  display: flex;
+  flex-direction: column;
+}
+
+.pthink__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.pthink__rail {
+  position: relative;
+  display: flex;
+  flex: 0 0 24px;
+  align-items: flex-start;
+  justify-content: center;
+  width: 24px;
+}
+
+.pthink__rail--row {
+  align-items: center;
+  height: 24px;
+}
+
+.pthink__line {
+  position: absolute;
+  top: 2px;
+  bottom: 0;
+  left: 11.5px;
+  width: 1px;
+  background: var(--pthink-border);
+}
+
+.pthink__line--step {
+  top: 0;
+}
+
+.pthink__line--end {
+  top: -5px;
+  bottom: auto;
+  height: 9px;
+}
+
+.pthink__quiet {
+  display: inline-block;
+  color: var(--pthink-quiet);
+  white-space: nowrap;
+}
+
+.pthink__finished {
+  font-weight: 500;
+}
+
+/* ── searching ─────────────────────────────────────────────────────────── */
+.pthink__globe {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+  overflow: clip;
+}
+
+.pthink__globeClip {
+  position: absolute;
+  inset: 8.33%;
+  overflow: clip;
+  border-radius: 50%;
+}
+
+.pthink__globeSpin {
+  position: absolute;
+  inset: -3.75%;
+}
+
+.pthink__svg {
+  max-width: none;
+}
+
+.pthink__svg--open {
+  overflow: visible;
+}
+
+.pthink__sources {
+  position: relative;
+  padding: 10px 0 14px 30px;
+}
+
+.pthink__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.pthink__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-width: 1px;
+  border-radius: 999px;
+  background: var(--pthink-muted);
+  color: var(--pthink-fg);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pthink__chip--more {
+  padding-left: 12px;
+}
+
+.pthink__chip--button {
+  color: var(--pthink-quiet);
+}
+
+.pthink__chip--link,
+.pthink__chip--button {
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) {
+  .pthink__chip--link:hover {
+    border-color: var(--pthink-input);
+    background: var(--pthink-accent);
+  }
+
+  .pthink__chip--button:hover {
+    background: var(--pthink-accent);
+    color: var(--pthink-fg);
+  }
+}
+
+.pthink__chipText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pthink__glyph,
+.pthink__ghostDot {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+/* a skeleton is an invisible copy of the chip it becomes, so nothing shifts */
+.pthink__chip--bone {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in oklab, var(--pthink-border) 70%, transparent);
+  background: var(--pthink-muted);
+}
+
+/* the sheen crosses the row as one wave: --i is the chip's place in it */
+.pthink__chip--bone::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right in oklab, transparent, var(--pthink-sheen), transparent);
+  content: "";
+  translate: -100% 0;
+  animation: pthink-sweep 1.3s linear infinite;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.pthink__ghost {
+  visibility: hidden;
+}
+
+.pthink__ghostDot {
+  background: color-mix(in oklab, var(--pthink-fg) 10%, transparent);
+}
+
+/* ── the steps ─────────────────────────────────────────────────────────── */
+.pthink__steps {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.pthink__step {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.pthink__stepText {
+  align-self: flex-start;
+  padding: 8px 0;
+  color: var(--pthink-quiet);
+  line-height: 18px;
+}
+
+.pthink__dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-top: 12px;
+  border-radius: 50%;
+  background: var(--pthink-card);
+  box-shadow: 0 0 0 3px var(--pthink-card);
+}
+
+.pthink__halo,
+.pthink__petal {
+  fill: var(--pthink-brand);
+  transform-origin: 50% 66%;
+}
+
+.pthink__halo {
+  opacity: 0;
+  transform-box: fill-box;
+}
+
+.pthink__halo--on {
+  animation: pthink-halo 1.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.pthink__petal,
+.pthink__rest {
+  opacity: 0;
+  scale: 0.6;
+  transform-box: fill-box;
+  transition:
+    opacity 200ms ease,
+    scale 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pthink__rest {
+  fill: color-mix(in oklab, var(--pthink-quiet) 70%, transparent);
+  transform-origin: center;
+}
+
+.pthink__petal--on,
+.pthink__rest--on {
+  opacity: 1;
+  scale: 1;
+}
+
+/* the sheen rests on the finished colour, so finishing only takes the sheen away */
+.pthink__shimmer {
+  background: linear-gradient(90deg, var(--pthink-quiet) 0%, var(--pthink-quiet) 38%, var(--pthink-fg) 50%, var(--pthink-quiet) 62%, var(--pthink-quiet) 100%) 0 0 / 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: pthink-shimmer 1.6s linear infinite;
+}
+
+.pthink :is(.pthink__chip--link, .pthink__chip--button):active {
+  scale: 0.97;
+}
+
+.pthink :is(.pthink__header, .pthink__chip):focus-visible {
+  outline: 2px solid var(--pthink-brand);
+  outline-offset: 2px;
+}
+
+/* ── the tooltip ───────────────────────────────────────────────────────── */
+.pthink__tip {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--pthink-primary);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45);
+  color: var(--pthink-on-primary);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  translate: -50% calc(-100% - 8px);
+  pointer-events: none;
+  animation: pthink-tip 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pthink__tipTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.pthink__tipDetail {
+  opacity: 0.66;
+}
+
+@keyframes pthink-tip {
+  from {
+    opacity: 0;
+    translate: -50% calc(-100% - 4px);
+  }
+}
+
+@keyframes pthink-sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes pthink-halo {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes pthink-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes pthink-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pthink__header:active,
+  .pthink :is(.pthink__chip--link, .pthink__chip--button):active {
+    scale: 1;
+  }
+
+  .pthink__body,
+  .pthink__petal,
+  .pthink__rest {
+    transition: opacity 160ms ease;
+  }
+
+  .pthink__shimmer {
+    background: none;
+    color: var(--pthink-fg);
+    animation: none;
+  }
+
+  .pthink__chip--bone,
+  .pthink__petal--on {
+    animation: pthink-fade 1.6s ease infinite;
+  }
+
+  .pthink__chip--bone::after,
+  .pthink__halo--on,
+  .pthink__tip {
+    animation: none;
+  }
+}

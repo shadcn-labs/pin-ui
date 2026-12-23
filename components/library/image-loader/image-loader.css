@@ -1,0 +1,240 @@
+/* ===========================================================================
+   Image Loader.
+
+   A caption over a 300×340 card. The card stacks two baked blurs, the
+   photograph and the mosaic canvas; only their opacity ever animates.
+=========================================================================== */
+
+.pload {
+  --pload-fg: #0a0a0a;
+  --pload-card: #ffffff;
+  --pload-quiet: #505766;
+  --pload-border: #e1e5ec;
+  --pload-shadow: 0 0 0 1px rgb(16 24 40 / 0.07), 0 22px 44px -24px rgb(16 24 40 / 0.35);
+
+  color: var(--pload-fg);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pload[data-theme="dark"] {
+  --pload-fg: #f5f6f8;
+  --pload-card: #15171b;
+  --pload-quiet: #9ba1ad;
+  --pload-border: #282b32;
+  --pload-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 22px 44px -20px rgb(0 0 0 / 0.8);
+}
+
+/* a clean slate at zero specificity, so nothing below has to fight it */
+:where(.pload, .pload *, .pload *::before, .pload *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--pload-border);
+}
+
+:where(.pload) :where(button, textarea) {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(.pload) :where(svg, img, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.pload {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+}
+
+.pload__caption {
+  margin-bottom: 16px;
+}
+
+.pload__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pload__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.006em;
+}
+
+.pload__title--busy {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--pload-quiet) 70%, transparent) 0%, color-mix(in oklab, var(--pload-quiet) 70%, transparent) 35%, var(--pload-fg) 50%, color-mix(in oklab, var(--pload-quiet) 70%, transparent) 65%, color-mix(in oklab, var(--pload-quiet) 70%, transparent) 100%) 0 0 / 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: pload-shimmer 1.8s linear infinite;
+}
+
+.pload__percent {
+  color: var(--pload-quiet);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pload__percent[data-visible] {
+  opacity: 1;
+}
+
+.pload__detail {
+  margin-top: 2px;
+  color: var(--pload-quiet);
+  font-size: 13px;
+  line-height: 18px;
+  animation: pload-detail-in 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.pload__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the card ──────────────────────────────────────────────────────────── */
+/* the frame is unclipped so it can carry the outside hairline */
+.pload__frame {
+  flex: none;
+  width: 300px;
+  height: 340px;
+  border-radius: 24px;
+  box-shadow: var(--pload-shadow);
+}
+
+.pload__card {
+  position: relative;
+  isolation: isolate;
+  width: 300px;
+  height: 340px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--pload-card);
+  clip-path: inset(0 round 24px);
+}
+
+.pload__blur,
+.pload__image,
+.pload__mosaic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pload__blur {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pload__blur--done {
+  display: none;
+}
+
+.pload__image {
+  object-fit: cover;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pload__card[aria-busy="true"] .pload__image {
+  will-change: opacity, transform;
+}
+
+.pload__mosaic {
+  z-index: 1;
+  image-rendering: pixelated;
+}
+
+.pload__progress {
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 0;
+  z-index: 2;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.05);
+  opacity: 0;
+  transition: opacity 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pload__card[aria-busy="true"] .pload__progress {
+  opacity: 1;
+}
+
+.pload__progressBar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.6));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pload__error {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: color-mix(in oklab, var(--pload-card) 72%, transparent);
+  color: var(--pload-quiet);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@keyframes pload-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes pload-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pload__title--busy {
+    background: none;
+    color: var(--pload-quiet);
+    animation: none;
+  }
+
+  .pload__detail {
+    animation: none;
+  }
+}

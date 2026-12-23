@@ -118,12 +118,14 @@
 }
 
 /* reduced motion: the faces swap in place and the box snaps to size */
-.ghs[data-reduced="true"],
-.ghs[data-reduced="true"] .ghs__face {
-  transition-property: opacity, background-color, color;
-}
+@media (prefers-reduced-motion: reduce) {
+  .ghs,
+  .ghs .ghs__face {
+    transition-property: opacity, background-color, color;
+  }
 
-.ghs[data-reduced="true"] .ghs__face--stars,
-.ghs[data-reduced="true"][data-open="true"] .ghs__face--mark {
-  transform: translate(-50%, 0);
+  .ghs .ghs__face--stars,
+  .ghs[data-open="true"] .ghs__face--mark {
+    transform: translate(-50%, 0);
+  }
 }

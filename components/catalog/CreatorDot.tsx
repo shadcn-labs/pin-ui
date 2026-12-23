@@ -97,7 +97,15 @@ export default function CreatorDot({ handle, url }: { handle: string; url: strin
           if (event.pointerType !== "touch") hide();
         }}
         onClick={onClick}
-      />
+      >
+        {/* the same strip of colours twice, sliding behind a round window: once soft, for the glow, and once sharp */}
+        <span className="cdot__light cdot__light--glow" aria-hidden="true">
+          <i />
+        </span>
+        <span className="cdot__light" aria-hidden="true">
+          <i />
+        </span>
+      </span>
 
       {ready &&
         createPortal(

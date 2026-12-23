@@ -553,6 +553,46 @@
   transition: background-color var(--pin-theme-fade, 0.5s) var(--pin-theme-ease, ease);
 }
 
+/* the Christmas drop's snow: over the field, under the component */
+.wbsnow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wbsnow canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a scene paints its own ground; here the field is under it already, with the snow between */
+.wbsnow ~ .wbstage__hold :is(.pedit, .pcode) {
+  background-color: transparent;
+}
+
+/* the bar stands clear of the snow on the ground, which drifts up to 36px deep */
+.wbstage__frame--snow .wbbar {
+  bottom: calc(36px + 0.8em);
+}
+
+/* and what is on the stage keeps above the bar: cards are centred a little high, and a scene leaves room at its foot */
+.wbstage__frame--snow .wbstage__hold:not(.wbstage__hold--fill) {
+  padding-bottom: 5.4em;
+}
+
+.wbinfo__drop {
+  --droptag-plate: var(--wb-pin);
+  --droptag-ink: #ffffff;
+  margin-left: 0.5em;
+  font-size: 0.24em;
+}
+
+/* the lights hang below the name: what follows makes room for them */
+.wbinfo__name:has(.wbinfo__drop) {
+  margin-bottom: 0.5em;
+}
+
 /*
  * A short component whose animation runs past its own box. The hold would
  * turn that into scrollbars for the length of the animation; instead it lets
@@ -582,6 +622,8 @@
   --pts-inset-bottom: calc(0.8em + 2.857em);
   /* Unfold keeps its caption and hotbar above the bar */
   --punf-inset-bottom: calc(0.8em + 2.857em + 0.4em);
+  /* Code Stream keeps its thread above the bar, which stands above the snow */
+  --pcode-inset-bottom: 55px;
 }
 
 /* the chips are laid out as a wide list, not a card */
@@ -919,6 +961,23 @@
   display: block;
   width: 1.36em;
   height: 1.36em;
+}
+
+/* pressed: once round, the way it points */
+.wbbar__turn {
+  animation: wbbar-turn 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes wbbar-turn {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wbbar__turn {
+    animation: none;
+  }
 }
 
 /* the focus ring sits inside the square, so it never collides with its neighbours */
