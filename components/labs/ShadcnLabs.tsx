@@ -33,7 +33,6 @@ const MEMBERS = [
   { name: "sensory-ui", href: "https://www.sensory-ui.com" },
   { name: "termcn", href: "https://termcn.dev" },
   { name: "emailcn", href: "https://emailcn.run" },
-  { name: "framecn", href: "https://framecn.dev" },
   { name: "ogimagecn", href: "https://ogimagecn.com" },
   { name: "agentcn", href: "https://agentcn.run" },
   { name: "mcpcn", href: "https://mcpcn.dev" },
