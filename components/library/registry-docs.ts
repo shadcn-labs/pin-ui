@@ -72,7 +72,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "Reaction" },
   },
   "edit-prompt": {
     tagline: "Change a message you have already sent, in place, and keep every version.",
@@ -104,7 +104,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "Edit Prompt" },
   },
   "code-stream": {
     tagline: "An assistant writing code, from the prompt to the last brace.",
@@ -117,7 +117,7 @@ const DOCS: Record<string, EntryDocs> = {
     props: [
       { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
       { name: "fill", type: "boolean", fallback: "false", note: "Take the container's whole box. Without it the scene is as tall as what is in it." },
-      { name: "prompt", type: "string", fallback: "\"Code to print a Christmas tree\"", note: "What is asked for. Mention Python or TypeScript and the answer is written in that." },
+      { name: "prompt", type: "string", fallback: "\"Code to print a star pyramid\"", note: "What is asked for. Mention Python or TypeScript and the answer is written in that." },
       { name: "run", type: "number", fallback: "0", note: "Change it to have the code written again." },
     ],
     files: [
@@ -133,7 +133,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "Code Stream" },
   },
   "thinking-timeline": {
     tagline: "An agent's reasoning, shown as it happens.",
@@ -163,7 +163,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "Thinking Timeline" },
   },
   "ai-range-control": {
     tagline: "Which model, and how hard it should think.",
@@ -194,7 +194,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "AI Range Control" },
   },
   "image-loader": {
     tagline: "A picture being generated, from noise to focus.",
@@ -206,7 +206,7 @@ const DOCS: Record<string, EntryDocs> = {
 <ImageLoader src={image.url} alt={image.prompt} theme={theme} />`,
     props: [
       { name: "theme", type: "\"light\" | \"dark\"", fallback: "\"dark\"", note: "Frosted white, or near-black. Both use Pin UI's crimson." },
-      { name: "src", type: "string", fallback: "\"/library/generated.jpg\"", note: "The finished picture, cropped to 300 by 340. From another origin it needs CORS headers, or it resolves in grey." },
+      { name: "src", type: "string", fallback: "\"/library/mountain-lake.jpg\"", note: "The finished picture, cropped to 300 by 340. From another origin it needs CORS headers, or it resolves in grey." },
       { name: "alt", type: "string", fallback: "the sample's", note: "Read out once the picture is in." },
       { name: "durationMs", type: "number", fallback: "8000", note: "How long the pixels take to resolve once the picture has loaded." },
       { name: "loop", type: "boolean", fallback: "false", note: "Start again on its own four seconds after it finishes. Off, it rests on the picture." },
@@ -224,7 +224,7 @@ const DOCS: Record<string, EntryDocs> = {
       ],
       fromPinterest: false,
     },
-    origin: { label: "Christmas drop" },
+    origin: { label: "Image Loader" },
   },
   "cloth-select": {
     tagline: "A select whose menu falls out of the trigger like a sheet of cloth, and stretches when you pull it.",

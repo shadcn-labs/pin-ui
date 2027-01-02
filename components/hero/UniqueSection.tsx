@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ComponentCard from "@/components/catalog/ComponentCard";
 import ViewAllCard from "./ViewAllCard";
-import { CHRISTMAS } from "@/lib/season";
 import { LANDING, LANDING_SHOWN, LIBRARY } from "../library/registry";
 import { BLOCKS, BLOCK_THUMB_SIZES, blockThumbSrcSet, type Block } from "@/lib/blocks";
 
@@ -164,14 +163,14 @@ export default function UniqueSection() {
               <div className="shelf__flipper" style={{ "--turns": turns } as React.CSSProperties}>
                 <div className="shelf__face" inert={side !== "components"}>
                   {last || !entry ? (
-                    <ViewAllCard as="div" index={i} total={LIBRARY.length} arrowAtRest />
+                    <ViewAllCard total={LIBRARY.length} />
                   ) : (
-                    <ComponentCard as="div" entry={entry} index={i} priority={!CHRISTMAS && i < 3} hidden={side !== "components"} />
+                    <ComponentCard as="div" entry={entry} index={i} priority={i < 3} hidden={side !== "components"} />
                   )}
                 </div>
                 <div className="shelf__face shelf__face--back" inert={side !== "blocx"}>
                   {last || !block ? (
-                    <ViewAllCard as="div" index={i} total={BLOCKS.length} library="blocx" arrowAtRest />
+                    <ViewAllCard total={BLOCKS.length} library="blocx" />
                   ) : (
                     <BlockCard block={block} />
                   )}

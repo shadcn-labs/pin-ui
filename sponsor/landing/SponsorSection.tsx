@@ -1,6 +1,6 @@
 import type React from "react";
 import Link from "next/link";
-import { TalvessMark, VercelMark } from "./SponsorLogos";
+import { VercelMark } from "./SponsorLogos";
 import diamond from "@/sponsor/assets/diamond.webp";
 import gold from "@/sponsor/assets/gold.webp";
 import cherry from "@/sponsor/assets/cherry.webp";
@@ -40,7 +40,6 @@ const TIERS: Tier[] = [
 /* who keeps Pin UI running — Figma 568:1598 at rest, 568:1681 pointed at */
 const PLATFORM = [
   { key: "vercel", name: "Vercel", role: "Hosting Sponsor", href: "https://vercel.com/", Mark: VercelMark },
-  { key: "talvess", name: "Talvess", role: "Analytics Sponsor", href: "https://talvess.app/", Mark: TalvessMark },
 ];
 
 const em = (px: number) => `${px / 16}em`;
@@ -101,12 +100,12 @@ export default function SponsorSection() {
       </ul>
 
       <div className="spn__plat">
-        <h3 className="spn__platTitle">Platform Sponsors</h3>
+        <h3 className="spn__platTitle">Platform Sponsor</h3>
         <ul className="spn__platRow">
           {PLATFORM.map(({ key, name, role, href, Mark }) => (
             <li key={key}>
               <a
-                className={`spn__platCard spn__platCard--${key}`}
+                className="spn__platCard"
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer sponsored"

@@ -7,7 +7,6 @@ import { useReducedMotion } from "motion/react";
 import { thumbOf, wallOf, type Entry } from "@/components/library/registry";
 import { quietMoment } from "@/lib/quiet";
 import CreatorDot from "./CreatorDot";
-import DropTag from "./DropTag";
 
 /**
  * A card on the shelf.
@@ -217,7 +216,7 @@ export default function ComponentCard({
         <span className="card__foot">
           <span className="card__title">
             {entry.name}
-            {entry.isDrop ? <DropTag /> : entry.isNew && <span className="card__new">New</span>}
+            {entry.isNew && <span className="card__new">New</span>}
             {entry.creator && <CreatorDot {...entry.creator} />}
           </span>
           {/* the arrow sits at the design's angle and straightens on hover */}

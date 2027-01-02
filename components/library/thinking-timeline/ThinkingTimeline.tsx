@@ -36,27 +36,27 @@ interface Source {
   detail: string;
 }
 
-/* Original scenario: an agent getting a Christmas release out. Order is shuffled on every run. */
+/* Original scenario: an agent getting a release out. Order is shuffled on every run. */
 const ALL_SOURCES: Source[] = [
   {
     detail: "6 issues in scope · 1 blocked",
     kind: "linear",
-    label: "Linear – Christmas drop",
+    label: "Linear – 2.0 launch",
   },
   {
-    detail: "4 open PRs tagged christmas",
+    detail: "4 open PRs tagged launch",
     kind: "github",
     label: "GitHub – Open pull requests",
   },
   {
-    detail: "Snow studies · 12 frames",
+    detail: "Card studies · 12 frames",
     kind: "figma",
-    label: "Figma – Snow studies",
+    label: "Figma – Card studies",
   },
   {
-    detail: "Gift list · edited 2h ago",
+    detail: "Launch list · edited 2h ago",
     kind: "notion",
-    label: "Notion – Gift list",
+    label: "Notion – Launch list",
   },
   {
     detail: "Error rate down 18% this week",
@@ -69,18 +69,18 @@ const ALL_SOURCES: Source[] = [
     label: "Vercel – Preview builds",
   },
   {
-    detail: "Christmas week · Dec 21–25",
+    detail: "Launch week · Jan 11–15",
     kind: "calendar",
-    label: "Calendar – Christmas week",
+    label: "Calendar – Launch week",
   },
 ];
 const VISIBLE_SOURCES = 4;
 
 const STEPS = [
-  "Reading 7 sources on the Christmas drop",
-  "Matching open pull requests to the gift list",
-  "Checking every card for snow and ribbon",
-  "Drafting the notes for Christmas Eve",
+  "Reading 7 sources on the 2.0 launch",
+  "Matching open pull requests to the launch list",
+  "Checking every card in both themes",
+  "Drafting the release notes",
 ];
 
 const shuffle = <T,>(items: T[]): T[] => {
@@ -107,7 +107,7 @@ const FINISHED = 7;
 const CHIP_DELAYS = [0, 0.05, 0.09, 0.12, 0.15];
 
 const COPY = {
-  finished: "Wrapped and ready",
+  finished: "Ready to ship",
   searched: "Searched 7 sources",
   searching: "Searching 7 sources",
   thinking: "Thinking",

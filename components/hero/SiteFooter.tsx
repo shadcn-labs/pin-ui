@@ -263,7 +263,7 @@ export default function SiteFooter() {
 
       <motion.div className="pfoot__bar" {...rise(0.16)}>
         <p className="pfoot__small">
-          <span>Pin UI © 2026</span>
+          <span>Pin UI © 2027</span>
           <a className="pfoot__link" href={`mailto:${LINKS.email}`}>
             Support: {LINKS.email}
           </a>

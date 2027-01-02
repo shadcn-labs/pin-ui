@@ -22,7 +22,7 @@ sponsor/
   plans.ts               the three plan keys (diamond, gold, supporter)
   landing/
     SponsorSection.tsx   the section under Testimonials on the landing page
-    SponsorLogos.tsx     the Vercel and Talvess marks for the platform row
+    SponsorLogos.tsx     the Vercel mark for the platform row
     sponsor-section.css
   page/
     SponsorRoute.tsx     /sponsor: metadata and the ?checkout= notice

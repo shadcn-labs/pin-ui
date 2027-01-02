@@ -22,7 +22,7 @@ let moment: Promise<void> | null = null;
 
 /**
  * Resolves when the page has loaded, is on the screen, and has a moment to
- * spare. What decorates the page waits for this — the hero's clips, the snow,
+ * spare. What decorates the page waits for this — the hero's clips,
  * the note beside the logo — so none of it is ever downloaded or run ahead of
  * what the visitor came for. Everyone who asks shares the one answer.
  */

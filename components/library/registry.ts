@@ -38,7 +38,7 @@ export type PropSpec = {
  * shelf is its place in LIBRARY, newest first.
  */
 export const CATEGORIES = [
-  { id: "christmas", name: "Christmas drop" },
+  { id: "ai", name: "AI & chat" },
   { id: "controls", name: "Inputs & controls" },
   { id: "cards", name: "Cards & widgets" },
   { id: "media", name: "Audio & media" },
@@ -126,15 +126,9 @@ export type Entry = {
   clipStage?: string;
   /**
    * Flagged with a "New" tag on the shelf, in the sidebar and on its page.
-   * Never written by hand: it is set below for exactly the components the
-   * landing page shows, so the two can never disagree.
+   * Never written by hand: it is set below, for the newest NEW_COUNT.
    */
   isNew?: boolean;
-  /**
-   * Part of the Christmas drop: it wears the drop's own glowing tag in place of
-   * "New", and snow falls behind it on its stage. Set below from its category.
-   */
-  isDrop?: boolean;
   /** Which shelf it sits on, in the sidebar and on the index page. */
   category: CategoryId;
   /**
@@ -150,14 +144,13 @@ export type Entry = {
 };
 
 const ENTRIES: Entry[] = [
-  /* ── the Christmas drop ── */
   {
     slug: "chat-reactions",
-    category: "christmas",
+    category: "ai",
     name: "Reaction",
     /* a recording of the live chat, dark then light: copied, liked, disliked with a reason, and asked again */
-    clip: "/clips/loop/chat-reactions.mp4",
-    poster: "/clips/loop/chat-reactions.jpg",
+    clip: "/clips/loop/chat-reactions.mp4?v=2",
+    poster: "/clips/loop/chat-reactions.jpg?v=2",
     sound: false,
     /* a hair over the frame: the loop turns light half-way, and the dark field must not show round it */
     zoom: 1.01,
@@ -171,28 +164,26 @@ const ENTRIES: Entry[] = [
     replay: true,
   },
   {
-    slug: "edit-prompt",
-    category: "christmas",
-    name: "Edit Prompt",
-    /* a recording of the live prompt, dark then light: edited in place, sent again, and flipped between its versions */
-    clip: "/clips/loop/edit-prompt.mp4",
-    poster: "/clips/loop/edit-prompt.jpg",
+    slug: "image-loader",
+    category: "ai",
+    name: "Image Loader",
+    /* a recording of the live loader, dark then light: the picture coming out of the noise */
+    clip: "/clips/loop/image-loader.mp4?v=2",
+    poster: "/clips/loop/image-loader.jpg?v=2",
     sound: false,
     zoom: 1.01,
     stage: "#d5dfed",
     stageDark: "#0b0c0f",
     clipStage: "#0b0c0f",
-    /* a scene: the conversation fills the whole stage */
-    fill: true,
     replay: true,
   },
   {
     slug: "code-stream",
-    category: "christmas",
+    category: "ai",
     name: "Code Stream",
     /* a recording of the live block, dark then light: thinking, writing itself out, and copied */
-    clip: "/clips/loop/code-stream.mp4",
-    poster: "/clips/loop/code-stream.jpg",
+    clip: "/clips/loop/code-stream.mp4?v=2",
+    poster: "/clips/loop/code-stream.jpg?v=2",
     sound: false,
     zoom: 1.01,
     stage: "#d5dfed",
@@ -204,11 +195,11 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "thinking-timeline",
-    category: "christmas",
+    category: "ai",
     name: "Thinking Timeline",
     /* a recording of the live timeline, dark then light: working down its steps, then folded away and opened */
-    clip: "/clips/loop/thinking-timeline.mp4",
-    poster: "/clips/loop/thinking-timeline.jpg",
+    clip: "/clips/loop/thinking-timeline.mp4?v=2",
+    poster: "/clips/loop/thinking-timeline.jpg?v=2",
     sound: false,
     zoom: 1.01,
     stage: "#d5dfed",
@@ -220,11 +211,11 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "ai-range-control",
-    category: "christmas",
+    category: "ai",
     name: "AI Range Control",
     /* a recording of the live control, dark then light: dragged from Low to Max, and its model changed */
-    clip: "/clips/loop/ai-range-control.mp4",
-    poster: "/clips/loop/ai-range-control.jpg",
+    clip: "/clips/loop/ai-range-control.mp4?v=2",
+    poster: "/clips/loop/ai-range-control.jpg?v=2",
     sound: false,
     zoom: 1.01,
     stage: "#d5dfed",
@@ -234,20 +225,21 @@ const ENTRIES: Entry[] = [
     spill: true,
   },
   {
-    slug: "image-loader",
-    category: "christmas",
-    name: "Image Loader",
-    /* a recording of the live loader, dark then light: the picture coming out of the noise */
-    clip: "/clips/loop/image-loader.mp4",
-    poster: "/clips/loop/image-loader.jpg",
+    slug: "edit-prompt",
+    category: "ai",
+    name: "Edit Prompt",
+    /* a recording of the live prompt, dark then light: edited in place, sent again, and flipped between its versions */
+    clip: "/clips/loop/edit-prompt.mp4?v=2",
+    poster: "/clips/loop/edit-prompt.jpg?v=2",
     sound: false,
     zoom: 1.01,
     stage: "#d5dfed",
     stageDark: "#0b0c0f",
     clipStage: "#0b0c0f",
+    /* a scene: the conversation fills the whole stage */
+    fill: true,
     replay: true,
   },
-  /* ── the rest, newest first ── */
   {
     slug: "cloth-select",
     category: "controls",
@@ -760,13 +752,15 @@ const ENTRIES: Entry[] = [
   },
 ];
 
-/**
- * How many of the newest components the landing page's shelf shows, the
- * Christmas drop aside. Those wear the "New" tag — on the landing shelf, the
- * library index, the sidebar and their own pages. Add a component to the top of
- * the list and the oldest of them hands its tag on.
- */
+/** How many of the newest components the landing page's shelf shows; its last cell is the way to the rest. */
 export const LANDING_SHOWN = 5;
+
+/**
+ * How many of the newest wear the "New" tag, on the landing shelf, the library
+ * index, the sidebar and their own pages: the latest set, all of it. Add a
+ * component to the top of the list and the oldest of them hands its tag on.
+ */
+const NEW_COUNT = 6;
 
 /**
  * The card-sized WebP of a poster: "/clips/loop/x.jpg?v=2" → "/clips/thumb/x.webp?v=2".
@@ -790,19 +784,11 @@ export function wallOf(clip: string): string {
   return clip.replace(/^\/clips\/loop\//, "/clips/wall/");
 }
 
-/* the drop has a section of its own on the landing page, so the shelf under it counts without it */
-const isDrop = (entry: Entry) => entry.category === "christmas";
-const NEWEST = new Set(ENTRIES.filter((entry) => !isDrop(entry)).slice(0, LANDING_SHOWN));
+/** The library, newest first, with "New" set on the latest. */
+export const LIBRARY: Entry[] = ENTRIES.map((entry, i) => ({ ...entry, isNew: i < NEW_COUNT }));
 
-/** The library, newest first, with "New" set on the ones the landing's shelf shows and the Christmas drop marked. */
-export const LIBRARY: Entry[] = ENTRIES.map((entry) => ({ ...entry, isNew: NEWEST.has(entry), isDrop: isDrop(entry) }));
-
-/** The Christmas drop: the landing page's own section for it. */
-export const DROP = LIBRARY.filter((entry) => entry.isDrop);
-
-/** The newest of the rest: the landing's shelf. */
-export const LANDING = LIBRARY.filter((entry) => entry.isNew);
-
+/** The landing's shelf. */
+export const LANDING = LIBRARY.slice(0, LANDING_SHOWN);
 
 export const bySlug = (slug: string) => LIBRARY.find((entry) => entry.slug === slug);
 

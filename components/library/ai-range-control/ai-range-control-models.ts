@@ -2,7 +2,7 @@
 // `levels` is the reasoning range each model exposes — the slider gets one stop per level.
 // Edit freely: the control adapts to any number of levels (min 1).
 
-export type Provider = "Workshop" | "OpenAI" | "Anthropic" | "xAI" | "Moonshot";
+export type Provider = "OpenAI" | "Anthropic" | "xAI" | "Moonshot";
 
 export interface Model {
   id: string;
@@ -15,7 +15,6 @@ export interface Model {
 
 export const PROVIDER_LABEL: Record<Provider, string> = {
   Anthropic: "Claude",
-  Workshop: "Santa's workshop",
   Moonshot: "Kimi",
   OpenAI: "ChatGPT",
   xAI: "Grok",
@@ -24,14 +23,6 @@ export const PROVIDER_LABEL: Record<Provider, string> = {
 const STD = ["Low", "Medium", "High"];
 
 export const MODELS: Model[] = [
-  {
-    defaultLevel: 1,
-    id: "rudolph-1",
-    levels: STD,
-    name: "Rudolph 1",
-    provider: "Workshop",
-  },
-
   {
     defaultLevel: 2,
     id: "gpt-5",
@@ -102,7 +93,6 @@ export const MODELS: Model[] = [
 ];
 
 export const PROVIDERS: Provider[] = [
-  "Workshop",
   "OpenAI",
   "Anthropic",
   "xAI",

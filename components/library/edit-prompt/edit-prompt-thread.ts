@@ -2,20 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const INITIAL_PROMPT = "How do I say “Merry Christmas” in Japanese?";
+export const INITIAL_PROMPT = "How do I say “Good morning” in Japanese?";
 
 const THINK_MS = 900;
 const WORD_MS = 34;
 
 /** A stand-in model: short answers that change with the language asked for. */
 const GREETINGS: Record<string, string> = {
-  french: "“Joyeux Noël.” Say “Joyeuses fêtes” to cover the whole season.",
-  german: "“Frohe Weihnachten.” In the north you will hear “Fröhliche Weihnachten” too.",
-  hindi: "“Krismas ki shubhkamnayein” (क्रिसमस की शुभकामनाएँ). “Merry Christmas” is just as common.",
-  italian: "“Buon Natale.” Say “Buone feste” for “happy holidays.”",
-  japanese: "“Merī Kurisumasu” (メリークリスマス). It is borrowed straight from English.",
-  korean: "“Meri Keuriseumaseu” (메리 크리스마스). It is borrowed straight from English.",
-  spanish: "“Feliz Navidad.” Say “Felices fiestas” for the whole season.",
+  french: "“Bonjour.” It will carry you from breakfast to early evening.",
+  german: "“Guten Morgen.” In the north you will hear “Moin” at any hour.",
+  hindi: "“Suprabhat” (सुप्रभात). Among friends, “namaste” is far more common.",
+  italian: "“Buongiorno.” It is good until the middle of the afternoon.",
+  japanese: "“Ohayō gozaimasu” (おはようございます). With friends, “ohayō” is enough.",
+  korean: "“Joeun achim” (좋은 아침). “Annyeonghaseyo” works at any hour.",
+  spanish: "“Buenos días.” Switch to “buenas tardes” after lunch.",
 };
 
 export const answerFor = (prompt: string): string => {

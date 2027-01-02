@@ -173,8 +173,7 @@
 /* --- platform sponsors — Figma 566:1494 (at rest) and 568:1634 (pointed at) --- */
 
 /*
- * Two half-width boxes under the tiers, the row exactly as wide as a tier and
- * on the same scale, under a small capitalised heading. At rest they are drawn
+ * One box under the tiers, exactly as wide as a tier and on the same scale, under a small capitalised heading. At rest they are drawn
  * in the same rough line; pointed at, the box fills with the ink and the mark
  * turns to the paper's colour.
  */
@@ -195,9 +194,6 @@
 }
 
 .spn__platRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5em; /* 8 */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -221,25 +217,20 @@
   transition: color 0.25s ease;
 }
 
-/* the mark: 140 wide, 4 from the top, centred (Talvess's face sits 2px right of centre, as drawn) */
+/* the mark: 140 wide. It and its label are centred in the box as one group, by their ink */
 .spn__logo {
   position: absolute;
-  top: 0.25em;
-  left: 50%;
+  top: -0.3em;
+  left: calc(50% - 0.1em);
   width: 8.75em; /* 140 */
   max-width: 82%;
   height: auto;
   translate: -50% 0;
 }
 
-.spn__platCard--talvess .spn__logo {
-  width: 8.735em; /* 139.76 × 67 */
-  translate: calc(-50% + 0.12em) 0;
-}
-
 .spn__platRole {
   position: absolute;
-  top: calc(50% + 2em); /* 24 under the middle, at 12 */
+  top: calc(50% + 1.27em);
   left: 50%;
   translate: -50% 0;
   font-size: 0.75em; /* 12 */

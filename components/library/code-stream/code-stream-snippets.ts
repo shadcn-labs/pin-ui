@@ -26,7 +26,7 @@ int main() {
   lang: "cpp",
 };
 
-const TREE_CPP: Snippet = {
+const PYRAMID_CPP: Snippet = {
   code: `#include <iostream>
 #include <string>
 using namespace std;
@@ -40,7 +40,7 @@ int main() {
         cout << string(2 * i - 1, '*') << endl;
     }
 
-    cout << string(rows - 1, ' ') << '|';
+    return 0;
 }`,
   label: "C++",
   lang: "cpp",
@@ -75,7 +75,7 @@ console.log(fibonacci(10));`,
   lang: "ts",
 };
 
-export const DEFAULT_PROMPT = "Code to print a Christmas tree";
+export const DEFAULT_PROMPT = "Code to print a star pyramid";
 
 export const SUGGESTIONS = [
   DEFAULT_PROMPT,
@@ -95,7 +95,7 @@ export const pickSnippet = (prompt: string): Snippet => {
   if (/\bsum\b|integer/.test(p)) {
     return SUM_CPP;
   }
-  return TREE_CPP;
+  return PYRAMID_CPP;
 };
 
 /* ───────────── Tokenizer ───────────── */

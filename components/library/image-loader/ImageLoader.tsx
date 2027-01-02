@@ -39,8 +39,8 @@ const INITIAL: GenerationState = {
 
 export default function ImageLoader({
   theme = "dark",
-  src = "/library/generated.jpg",
-  alt = "A lit Christmas tree beside a snowy cabin at dusk",
+  src = "/library/mountain-lake.jpg",
+  alt = "A cabin beside a mountain lake at dusk, under a full moon",
   durationMs = 8000,
   loop = false,
   run = 0,

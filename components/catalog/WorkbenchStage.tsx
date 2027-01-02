@@ -3,7 +3,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import CodeBlock, { type CodePane } from "./CodeBlock";
-import DropTag from "./DropTag";
 import InstallBlock from "./InstallBlock";
 import ChipsEditor, { type ChipsSettings } from "./ChipsEditor";
 import RequestChip from "./RequestChip";
@@ -60,9 +59,6 @@ const CodeStream = dynamic(() => import("@/components/library/code-stream/CodeSt
 const ThinkingTimeline = dynamic(() => import("@/components/library/thinking-timeline/ThinkingTimeline"));
 const AIRangeControl = dynamic(() => import("@/components/library/ai-range-control/AIRangeControl"));
 const ImageLoader = dynamic(() => import("@/components/library/image-loader/ImageLoader"));
-
-/* the Christmas drop's snow, fetched only for the six and never on the server */
-const SnowField = dynamic(() => import("./snow/SnowField"), { ssr: false });
 
 /**
  * The stage — Figma 345:21.
@@ -121,9 +117,8 @@ export default function WorkbenchStage({
         right state whether or not a frame is ever produced, and they cost
         nothing while nobody is touching them.
       */}
-      <div className={`wbstage__frame${opened ? " wbstage__frame--compact" : ""}${entry.isDrop ? " wbstage__frame--snow" : ""}`}>
+      <div className={`wbstage__frame${opened ? " wbstage__frame--compact" : ""}`}>
         <div className="wbstage__field" style={{ background: field }} aria-hidden="true" />
-        {entry.isDrop && <SnowField theme={theme} />}
 
         <div
           className={`wbstage__hold${entry.fill ? " wbstage__hold--fill" : ""}${entry.wide ? " wbstage__hold--wide" : ""}${
@@ -302,7 +297,7 @@ export default function WorkbenchStage({
             <section className="wbinfo" aria-label={`About ${entry.name}`}>
               <h2 className="wbinfo__name">
                 {entry.name}
-                {entry.isDrop ? <DropTag className="wbinfo__drop" /> : entry.isNew && <span className="wbinfo__new">New</span>}
+                {entry.isNew && <span className="wbinfo__new">New</span>}
               </h2>
               <p className="wbinfo__lead">{entry.tagline}</p>
 

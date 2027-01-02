@@ -37,11 +37,11 @@ const nearest = (x: number, n: number) =>
         Math.min(n - 1, Math.round(((x - MIN) / (MAX - MIN)) * (n - 1)))
       );
 
-/* six barbed arms about the flower's centre */
-const SNOWFLAKE = Array.from({ length: 6 }, (_, i) => {
+/* six plain spokes about the flower's centre, one to a petal */
+const SPOKES = Array.from({ length: 6 }, (_, i) => {
   const a = (i * Math.PI) / 3;
-  const at = (r: number, off = 0) => `${(15 + r * Math.sin(a + off)).toFixed(2)} ${(15.28 - r * Math.cos(a + off)).toFixed(2)}`;
-  return `M${at(0)}L${at(7.6)}M${at(6.2, 0.36)}L${at(4)}L${at(6.2, -0.36)}`;
+  const at = (r: number) => `${(15 + r * Math.sin(a)).toFixed(2)} ${(15.28 - r * Math.cos(a)).toFixed(2)}`;
+  return `M${at(2.6)}L${at(6.6)}`;
 }).join("");
 
 interface Props {
@@ -252,10 +252,10 @@ export const RangeTrack = ({ levels, index, label, onChange }: Props) => {
                 d="M10.7959 2.36523C12.51 -0.726053 16.9277 -0.802485 18.748 2.22754L19.793 3.96777L21.7676 3.48926C24.8655 2.73793 27.6474 5.26487 27.4336 8.25586C30.1317 9.56566 30.9293 13.2402 28.7295 15.5479L27.5146 16.8213L28.4209 18.3291C30.2413 21.3592 28.0988 25.2237 24.5645 25.2852L22.5342 25.3203L21.9629 27.2686C21.0644 30.3277 17.4834 31.4738 15 29.792C12.5166 31.4732 8.93647 30.3274 8.03809 27.2686L7.54199 25.5801L5.78418 25.6113C2.25003 25.6728 -0.0259831 21.8854 1.6875 18.7939L2.67188 17.0166L1.27148 15.5479C-0.927976 13.2407 -0.131461 9.56631 2.56543 8.25586C2.35172 5.26491 5.13545 2.73789 8.2334 3.48926L9.94238 3.90332L10.7959 2.36523Z"
                 fill="white"
               />
-              {/* a snowflake pressed into it, so the turn can be seen */}
+              {/* spokes pressed into it, so the turn can be seen */}
               <motion.path
-                d={SNOWFLAKE}
-                strokeWidth={1.35}
+                d={SPOKES}
+                strokeWidth={1.7}
                 strokeLinecap="round"
                 initial={false}
                 animate={{ stroke: tone.fill }}

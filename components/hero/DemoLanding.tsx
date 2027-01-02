@@ -6,7 +6,6 @@ import LazyHydrate from "./LazyHydrate";
 import SponsorSection from "@/sponsor/landing/SponsorSection";
 import { SPONSOR_ENABLED } from "@/sponsor/config";
 import { useQuiet } from "@/lib/quiet";
-import { CHRISTMAS } from "@/lib/season";
 
 /*
  * What sits below the first screen is its own chunk. It is still rendered on
@@ -16,7 +15,6 @@ import { CHRISTMAS } from "@/lib/season";
  * On a phone that is the difference between the page answering at once and
  * a few hundred milliseconds of nothing.
  */
-const DropSection = dynamic(() => import("./christmas/drop/DropSection"));
 const UniqueSection = dynamic(() => import("./UniqueSection"));
 const Testimonials = dynamic(() => import("./Testimonials"));
 const SiteFooter = dynamic(() => import("./SiteFooter"));
@@ -37,15 +35,7 @@ export default function DemoLanding() {
   return (
     <div className="site landing cards-v2">
       <HeroSection />
-      {CHRISTMAS && <DropSection />}
-      {/* with the drop above it the shelf is a long way down, so it too waits until someone is on their way */}
-      {CHRISTMAS ? (
-        <LazyHydrate>
-          <UniqueSection />
-        </LazyHydrate>
-      ) : (
-        <UniqueSection />
-      )}
+      <UniqueSection />
       {/* far below the first screen: server-rendered as ever, hydrated as they come near */}
       <LazyHydrate>
         <Testimonials />

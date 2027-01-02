@@ -21,7 +21,7 @@
 .site.landing {
   --hero-page: #ffffff;
   --hero-field: #f7f7f7;
-  --hero-rule-colour: #e60024;
+  --hero-rule-colour: rgb(230 0 36 / 0.4);
   --hero-red: #e60024;
   --hero-ink: #000000;
   --hero-paper: #ffffff;
@@ -59,7 +59,7 @@
 :root[data-pin-theme="crimson"] .site.landing {
   --hero-page: #000000;
   --hero-field: #0f0f0f;
-  --hero-rule-colour: #aaaaaa;
+  --hero-rule-colour: rgb(255 255 255 / 0.16);
   --hero-red: #ffffff;
   --hero-ink: #f7f7f7;
   --hero-paper: #0f0f0f;

@@ -10,10 +10,6 @@ const GROK_SVG =
 const KIMI_SVG =
   '<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Kimi</title><path d="M21.846 0a1.923 1.923 0 110 3.846H20.15a.226.226 0 01-.227-.226V1.923C19.923.861 20.784 0 21.846 0z" fill="#1783FF"></path><path d="M11.065 11.199l7.257-7.2c.137-.136.06-.41-.116-.41H14.3a.164.164 0 00-.117.051l-7.82 7.756c-.122.12-.302.013-.302-.179V3.82c0-.127-.083-.23-.185-.23H3.186c-.103 0-.186.103-.186.23V19.77c0 .128.083.23.186.23h2.69c.103 0 .186-.102.186-.23v-3.25c0-.069.025-.135.069-.178l2.424-2.406a.158.158 0 01.205-.023l6.484 4.772a7.677 7.677 0 003.453 1.283c.108.012.2-.095.2-.23v-3.06c0-.117-.07-.212-.164-.227a5.028 5.028 0 01-2.027-.807l-5.613-4.064c-.117-.078-.132-.279-.028-.381z" fill="currentColor"></path></svg>';
 
-// The workshop is not a real model maker: it gets a snowflake.
-const WORKSHOP =
-  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3M3.2 11 7 9.6 6.2 5.7M20.8 13 17 14.4l.8 3.9M20.8 11 17 9.6l.8-3.9M3.2 13 7 14.4l-.8 3.9"/></svg>';
-
 // Strip fixed size, inline style and <title> so CSS controls sizing and the row label stays the accessible name.
 const clean = (svg: string) =>
   svg
@@ -25,7 +21,6 @@ const LOGOS: Record<Provider, string> = {
   Anthropic: clean(CLAUDE_SVG),
   Moonshot: clean(KIMI_SVG),
   OpenAI: clean(OPENAI_SVG),
-  Workshop: WORKSHOP,
   xAI: clean(GROK_SVG),
 };
 

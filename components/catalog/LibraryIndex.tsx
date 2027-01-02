@@ -19,7 +19,7 @@ const LATEST = 3;
 
 /** A line under each shelf's name, saying what is on it. */
 const NOTES: Record<string, string> = {
-  christmas: "Six pieces of an AI conversation, wrapped for Christmas.",
+  ai: "The pieces of an AI conversation, from the prompt to the answer.",
   controls: "Things you press, pull and type into — each with a feel of its own.",
   cards: "Self-contained cards that carry a whole small flow.",
   media: "Sound you can see: recording, scrubbing and playing back.",

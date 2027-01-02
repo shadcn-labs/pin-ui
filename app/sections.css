@@ -274,7 +274,7 @@ html[data-pin-scroll="smooth"] {
 }
 
 /*
- * View all — Figma 422:9 / 422:20.
+ * View all — Figma 502:405.
  *
  * The last cell, filling it edge to edge where the others are framed cards,
  * and exactly as tall as they are. The label sits on the bottom edge and the
@@ -283,8 +283,8 @@ html[data-pin-scroll="smooth"] {
  * its proportions at every column width: the label, the arrow and the gaps
  * around them are the design's pixels divided by 4.06.
  *
- * The fields are the design's dither, as 32px tiles of 2px cells. They are
- * drawn pixelated so a scaled page never smooths them into a flat grey.
+ * The field is the design's dither, as a 32px tile of 2px cells. It is drawn
+ * pixelated so a scaled page never smooths it into a flat red.
  */
 .viewall {
   position: relative;
@@ -307,14 +307,8 @@ html[data-pin-scroll="smooth"] {
 .viewall__field {
   position: absolute;
   inset: 0;
-  background: url("/dither/view-all-rest.png") 0 0 / 32px 32px repeat;
+  background: url("/dither/view-all-hover.png") 0 0 / 32px 32px repeat;
   image-rendering: pixelated;
-}
-
-.viewall__field--lit {
-  background-image: url("/dither/view-all-hover.png");
-  opacity: 0;
-  transition: opacity 0.32s cubic-bezier(0.22, 0.68, 0.16, 1);
 }
 
 .viewall__arrow {
@@ -323,7 +317,8 @@ html[data-pin-scroll="smooth"] {
   left: 75.12cqw;
   width: 20.69cqw;
   height: 20.94cqw;
-  will-change: transform;
+  /* a touch of overshoot, so it lands rather than just stopping */
+  transition: transform 0.42s cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 
 .viewall__arrow svg {
@@ -349,18 +344,18 @@ html[data-pin-scroll="smooth"] {
   outline-offset: 3px;
 }
 
-.viewall:focus-visible .viewall__field--lit,
-.viewall:active .viewall__field--lit {
-  opacity: 1;
+/* pointed at, the arrow reaches up into its corner; it never leaves its place */
+.viewall:focus-visible .viewall__arrow {
+  transform: translate(1.5cqw, -1.5cqw) scale(1.05);
 }
 
 @media (hover: hover) {
-  .viewall:hover .viewall__field--lit {
-    opacity: 1;
+  .viewall:hover .viewall__arrow {
+    transform: translate(1.5cqw, -1.5cqw) scale(1.05);
   }
 }
 
-/* a touch screen cannot point first: a press lights it, and lifts it a touch */
+/* a touch screen cannot point first: a press gives a little instead */
 @media (hover: none) {
   .viewall {
     transition: transform 0.2s cubic-bezier(0.22, 0.68, 0.16, 1);
@@ -372,8 +367,9 @@ html[data-pin-scroll="smooth"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewall__field--lit {
-    transition-duration: 0.01ms;
+  .viewall:hover .viewall__arrow,
+  .viewall:focus-visible .viewall__arrow {
+    transform: none;
   }
 }
 
@@ -401,7 +397,7 @@ html[data-pin-scroll="smooth"] {
 :root[data-pin-theme="crimson"] .site.cards-v2 {
   --lc-bar: #272727;
   --lc-bar-ink: #ffffff;
-  --lc-edge: #666666;
+  --lc-edge: rgb(255 255 255 / 0.13);
 }
 
 /* 14px corners on the whole card, none between the clip and the bar */
@@ -459,10 +455,6 @@ html[data-pin-scroll="smooth"] {
 /* the last cell: the red dither field at rest, the arrow already in its corner */
 .cards-v2 .viewall {
   border-radius: 0.875em;
-}
-
-.cards-v2 .viewall--lit .viewall__field--lit {
-  opacity: 1;
 }
 
 @media (max-width: 700px) {

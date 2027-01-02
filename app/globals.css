@@ -97,7 +97,7 @@
   src: url("/fonts/plus-jakarta-sans-var-latin.woff2") format("woff2");
 }
 
-/* The Christmas drop is drawn in Geist, with Geist Mono for Code Stream's code. */
+/* The AI & chat components are drawn in Geist, with Geist Mono for Code Stream's code. */
 @font-face {
   font-family: "Geist";
   font-style: normal;

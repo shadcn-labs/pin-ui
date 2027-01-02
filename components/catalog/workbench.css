@@ -17,7 +17,7 @@
   --wb-icon: #e60024;
   --wb-rail: rgb(0 0 0 / 0.4);
   --wb-pin: #e60024;
-  --wb-edge: #e60024;
+  --wb-edge: rgb(230 0 36 / 0.4);
   --wb-bar: #ffffff;
   --wb-bar-ink: #0f0f0f;
   --wb-bar-hover: rgb(0 0 0 / 0.07);
@@ -44,11 +44,11 @@
   --wb-bar-edge: rgb(255 255 255 / 0.14);
   /*
    * The landing page's dark face: the stage's frame takes the hero frame's
-   * pale hairline instead of red, and the mark is the white bubble with the
+   * faint hairline instead of red, and the mark is the white bubble with the
    * red star. The component on the stage keeps its own look — only the
    * workbench around it changes.
    */
-  --wb-edge: #aaaaaa;
+  --wb-edge: rgb(255 255 255 / 0.16);
 
   --pin-mark: #ffffff;
   --pin-mark-star: #e60024;
@@ -553,46 +553,6 @@
   transition: background-color var(--pin-theme-fade, 0.5s) var(--pin-theme-ease, ease);
 }
 
-/* the Christmas drop's snow: over the field, under the component */
-.wbsnow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.wbsnow canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* a scene paints its own ground; here the field is under it already, with the snow between */
-.wbsnow ~ .wbstage__hold :is(.pedit, .pcode) {
-  background-color: transparent;
-}
-
-/* the bar stands clear of the snow on the ground, which drifts up to 36px deep */
-.wbstage__frame--snow .wbbar {
-  bottom: calc(36px + 0.8em);
-}
-
-/* and what is on the stage keeps above the bar: cards are centred a little high, and a scene leaves room at its foot */
-.wbstage__frame--snow .wbstage__hold:not(.wbstage__hold--fill) {
-  padding-bottom: 5.4em;
-}
-
-.wbinfo__drop {
-  --droptag-plate: var(--wb-pin);
-  --droptag-ink: #ffffff;
-  margin-left: 0.5em;
-  font-size: 0.24em;
-}
-
-/* the lights hang below the name: what follows makes room for them */
-.wbinfo__name:has(.wbinfo__drop) {
-  margin-bottom: 0.5em;
-}
-
 /*
  * A short component whose animation runs past its own box. The hold would
  * turn that into scrollbars for the length of the animation; instead it lets
@@ -622,8 +582,8 @@
   --pts-inset-bottom: calc(0.8em + 2.857em);
   /* Unfold keeps its caption and hotbar above the bar */
   --punf-inset-bottom: calc(0.8em + 2.857em + 0.4em);
-  /* Code Stream keeps its thread above the bar, which stands above the snow */
-  --pcode-inset-bottom: 55px;
+  /* Code Stream keeps its thread above the bar */
+  --pcode-inset-bottom: calc(0.8em + 2.857em);
 }
 
 /* the chips are laid out as a wide list, not a card */

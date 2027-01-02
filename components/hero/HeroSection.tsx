@@ -1,12 +1,9 @@
 "use client";
 
 import BlocksLink from "@/components/site/BlocksLink";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import HeroWall from "./HeroWall";
-import HeroMascot from "./HeroMascot";
 import PinterestPeek from "./PinterestPeek";
 import GitHubStars from "./GitHubStars";
 import ThemeMark from "@/components/site/ThemeMark";
@@ -15,15 +12,7 @@ import SponsorNavLink from "@/sponsor/SponsorNavLink";
 import MobileMenu from "@/components/site/MobileMenu";
 import ThemeHint from "@/components/site/ThemeHint";
 import { softSpring } from "@/lib/motion";
-import { useQuiet } from "@/lib/quiet";
-import { CHRISTMAS } from "@/lib/season";
 import { useRailed } from "./useRailed";
-
-/* seasonal (lib/season.ts): its own chunk, after the page is up, so the first paint never waits for the weather */
-const HeroSnow = dynamic(() => import("./christmas/HeroSnow"), { ssr: false });
-
-/** How far the stamp tips under the pointer at Christmas: enough to shed its snow. */
-const SHED_TILT = 9;
 
 /** Where the "submit a design" line goes: the request form. */
 
@@ -44,25 +33,6 @@ const SHED_TILT = 9;
 export default function HeroSection() {
   const reduced = useReducedMotion();
   const { railed, instant } = useRailed();
-  const quiet = useQuiet();
-
-  /*
-   * The stamp's tilt. At Christmas it tips toward the side the pointer came in
-   * on, loosely sprung, and the snow on it slides off that way; HeroSnow reads
-   * the same value, so the snow and the stamp always share one angle.
-   */
-  const tilt = useSpring(0, { stiffness: 230, damping: 13, mass: 1 });
-  const level = useRef(0);
-  useEffect(() => () => window.clearTimeout(level.current), []);
-  const tip = (event: React.PointerEvent<HTMLAnchorElement>) => {
-    if (reduced) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const right = event.clientX >= box.left + box.width / 2;
-    tilt.set(CHRISTMAS ? (right ? SHED_TILT : -SHED_TILT) : -1.5);
-    /* a tap has no "leave" worth waiting for */
-    window.clearTimeout(level.current);
-    if (event.pointerType === "touch") level.current = window.setTimeout(() => tilt.set(0), 1100);
-  };
 
   /*
    * Everything in the hero enters on the same curve, just at its own time —
@@ -177,23 +147,13 @@ export default function HeroSection() {
           <motion.a
             className="hero__stamp hero-stamp-in"
             href="#components"
-            onPointerEnter={tip}
-            onPointerLeave={(event) => event.pointerType !== "touch" && tilt.set(0)}
-            onFocus={(event) => !reduced && CHRISTMAS && event.currentTarget.matches(":focus-visible") && tilt.set(SHED_TILT)}
-            onBlur={() => tilt.set(0)}
-            whileHover={reduced || CHRISTMAS ? undefined : { scale: 1.04 }}
+            whileHover={reduced ? undefined : { scale: 1.04, rotate: -1.5 }}
             whileTap={reduced ? undefined : { scale: 0.97 }}
           >
-            {/* the tilt is inside: the link's own box stays put, so tipping never moves its edge off the pointer */}
-            <motion.span className="hero__stampTilt" style={{ rotate: tilt }}>
-              <span className="hero__stampShape" aria-hidden="true" />
-              <span className="hero__stampLabel">Browse Components</span>
-            </motion.span>
+            <span className="hero__stampShape" aria-hidden="true" />
+            <span className="hero__stampLabel">Browse Components</span>
           </motion.a>
         </div>
-
-        {/* the frame's foot: Santa and the snow at Christmas, Claudie the rest of the year */}
-        {CHRISTMAS ? quiet && <HeroSnow tilt={tilt} masthead={!railed} /> : <HeroMascot />}
       </div>
     </main>
   );

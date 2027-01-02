@@ -45,12 +45,12 @@ const EQ_BARS = [
 ];
 
 const PROMPT =
-  "Our team is fully remote this year. How do we run a Secret Santa that still feels personal and doesn't turn into admin?";
+  "Our team is fully remote this year. How do we run an offsite that still feels personal and doesn't turn into admin?";
 
 const RESPONSES = [
-  "Draw names by the 12th and set one small budget so nobody has to guess. Ask everyone for three lines: something they love, something they never buy themselves, and where to post it. Then open everything together on one short call before the holidays, so the presents are the plan and the call is the party.",
-  "Make the gift a small story instead of a big spend. Give each person a week to find something under a set price that reminded them of their match, and ask them to add a note saying why. Collect addresses in one private form, let one person do the posting dates, and read the notes aloud on the day.",
-  "Skip the shipping altogether. Pair people up and have each one make something that fits in a message: a playlist, a recipe, a drawing, an hour of help. Share them in one thread on the same afternoon, a few minutes apart, and leave the names hidden until everyone has guessed who made what.",
+  "Pick the dates by the 12th and set one small budget so nobody has to guess. Ask everyone for three lines: something they want to learn, something they could teach, and where they would travel from. Then plan two long mornings together and leave the afternoons open, so the work is the reason and the walks are the point.",
+  "Make it a small trip instead of a big agenda. Give each person half a day to host something they care about, and ask them to add a note saying why. Collect travel details in one private form, let one person do the bookings, and read the notes aloud on the first evening.",
+  "Skip the travel altogether. Pair people up and have each one plan an hour that fits in a call: a playlist, a recipe, a drawing, a walk. Run them all on the same afternoon, a few minutes apart, and leave the hosts unnamed until everyone has guessed who planned what.",
 ];
 
 const DOWN_REASONS = [
